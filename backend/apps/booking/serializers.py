@@ -1,0 +1,58 @@
+from rest_framework import serializers
+
+from apps.catalog.models import Professional, Service
+from apps.catalog.serializers import ServiceSerializer
+
+from .models import Appointment, AppointmentItem
+
+
+class AppointmentItemSerializer(serializers.ModelSerializer):
+    service = ServiceSerializer(read_only=True)
+
+    class Meta:
+        model = AppointmentItem
+        fields = ["id", "service", "price", "duration_min"]
+
+
+class AppointmentSerializer(serializers.ModelSerializer):
+    professional = serializers.CharField(source="professional.name", read_only=True)
+    items = AppointmentItemSerializer(many=True, read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Appointment
+        fields = [
+            "id",
+            "professional",
+            "client_name",
+            "client_phone",
+            "client_email",
+            "date",
+            "start_time",
+            "end_time",
+            "status",
+            "status_label",
+            "notes",
+            "items",
+        ]
+
+
+class AppointmentCreateSerializer(serializers.Serializer):
+    professional = serializers.PrimaryKeyRelatedField(
+        queryset=Professional.objects.filter(is_active=True)
+    )
+    services = serializers.PrimaryKeyRelatedField(
+        queryset=Service.objects.filter(is_active=True),
+        many=True,
+    )
+    date = serializers.DateField()
+    start_time = serializers.TimeField()
+    client_name = serializers.CharField(max_length=120)
+    client_phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    client_email = serializers.EmailField(required=False, allow_blank=True)
+    notes = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_services(self, value):
+        if not value:
+            raise serializers.ValidationError("Debe incluir al menos un servicio.")
+        return value
