@@ -1,0 +1,164 @@
+{
+  "categories": [
+    { "slug": "cabello", "name": "Cabello", "order": 1 },
+    { "slug": "manicura-pedicura", "name": "Manicura y pedicura", "order": 2 },
+    { "slug": "adicionales-unas", "name": "Adicionales de uñas", "order": 3 },
+    { "slug": "cejas-pestanas", "name": "Cejas y pestañas", "order": 4 },
+    { "slug": "depilacion", "name": "Depilación", "order": 5 },
+    { "slug": "maquillaje", "name": "Maquillaje", "order": 6 },
+    { "slug": "promociones", "name": "Promociones", "order": 7 }
+  ],
+  "services": [
+    { "name": "Shampoo estándar", "category": "cabello", "price_type": "fixed", "price": 5000, "duration_min": 10, "notes": "2 shampoos + acondicionador" },
+    { "name": "Cepillado (sin shampoo)", "category": "cabello", "price_type": "from", "price": 22000, "duration_min": 40, "notes": "Trayendo el cabello limpio" },
+    { "name": "Shampoo profesional", "category": "cabello", "price_type": "fixed", "price": 8000, "duration_min": 10, "notes": "3 shampoos + mascarilla" },
+    { "name": "Balayage", "category": "cabello", "price_type": "from", "price": 270000, "duration_min": 300, "duration_max": 420 },
+    { "name": "Corte o despunte sin shampoo (no estructural)", "category": "cabello", "price_type": "fixed", "price": 20000, "duration_min": 15 },
+    { "name": "Corrección de color", "category": "cabello", "price_type": "from", "price": 290000, "duration_min": 300, "duration_max": 480 },
+    { "name": "Corte estructural", "category": "cabello", "price_type": "fixed", "price": 45000, "duration_min": 40, "notes": "Shampoo + acondicionador + corte + cepillado" },
+    { "name": "Montaje express", "category": "cabello", "price_type": "from", "price": 160000, "duration_min": 180, "duration_max": 300, "notes": "Solo mechas + shampoo profesional + mascarilla + cepillado" },
+    { "name": "Corte bordado", "category": "cabello", "price_type": "fixed", "price": 65000, "duration_min": 60, "notes": "Shampoo profesional + acondicionador + cepillado + planchado + corte bordado" },
+    { "name": "Tono plano", "category": "cabello", "price_type": "from", "price": 130000, "duration_min": 120, "duration_max": 240, "notes": "Cubre canas o tinte plano + shampoo + mascarilla + corte o despunte + cepillado" },
+    { "name": "Repolarización BySpro", "category": "cabello", "price_type": "fixed", "price": 60000, "duration_min": 70, "notes": "Shampoo profesional + cóctel BySpro + vaporozono + cepillado" },
+    { "name": "Aplicación de tinte", "category": "cabello", "price_type": "from", "price": 45000, "duration_min": 90, "notes": "Tinte traído por la clienta + shampoo profesional + sellado técnico" },
+    { "name": "Hidratación deluxe", "category": "cabello", "price_type": "from", "price": 80000, "duration_min": 60, "notes": "Exfoliación capilar + shampoo + mascarilla" },
+    { "name": "Refresh de color con matizante", "category": "cabello", "price_type": "fixed", "price": 20000, "duration_min": 20, "notes": "Shampoo profesional + matizante + mascarilla" },
+    { "name": "Ensamble proteínico BTX", "category": "cabello", "price_type": "from", "price": 150000, "duration_min": 120, "duration_max": 180, "notes": "Shampoo Recamier paso 1 + BTX + paso 3 Recamier" },
+    { "name": "Refresh de color con tinte", "category": "cabello", "price_type": "fixed", "price": 35000, "duration_min": 25, "notes": "Shampoo profesional + tinte + mascarilla" },
+    { "name": "Alisado progresivo", "category": "cabello", "price_type": "from", "price": 150000, "duration_min": 180, "duration_max": 300, "notes": "Shampoo Recamier paso 1 + keratina + paso 3" },
+    { "name": "Peinado quinceañera / novia", "category": "cabello", "price_type": "from", "price": 150000, "duration_min": 60, "duration_max": 120 },
+    { "name": "Paquete quince / novia (maquillaje + peinado)", "category": "cabello", "price_type": "from", "price": 280000, "duration_min": 180, "duration_max": 300 },
+    { "name": "Paquete invitadas (maquillaje + peinado)", "category": "cabello", "price_type": "from", "price": 170000, "duration_min": 180, "duration_max": 240 },
+    { "name": "A partir de $250.000, maquillaje gratis", "category": "cabello", "price_type": "fixed", "price": 250000, "notes": "Promoción de cabello" },
+
+    { "name": "Cambio de esmalte tradicional", "category": "manicura-pedicura", "price_type": "fixed", "price": 10000, "duration_min": 30 },
+    { "name": "Semipermanente", "category": "manicura-pedicura", "price_type": "from", "price": 45000, "duration_min": 100 },
+    { "name": "Cambio de esmalte secado rápido", "category": "manicura-pedicura", "price_type": "fixed", "price": 13000, "duration_min": 30 },
+    { "name": "Pedicura semipermanente", "category": "manicura-pedicura", "price_type": "from", "price": 48000, "duration_min": 100 },
+    { "name": "Manicura tradicional básica", "category": "manicura-pedicura", "price_type": "fixed", "price": 20000, "duration_min": 60 },
+    { "name": "Baño de rubber-dipping", "category": "manicura-pedicura", "price_type": "from", "price": 57000, "duration_min": 120 },
+    { "name": "Manicura tradicional gel evolution", "category": "manicura-pedicura", "price_type": "fixed", "price": 24000, "duration_min": 60 },
+    { "name": "Retoque sistemas", "category": "manicura-pedicura", "price_type": "from", "price": 68000, "duration_min": 120 },
+    { "name": "Limpieza básica manos", "category": "manicura-pedicura", "price_type": "fixed", "price": 14000, "duration_min": 20 },
+    { "name": "Kapping poligel-acrílico", "category": "manicura-pedicura", "price_type": "from", "price": 70000, "duration_min": 120 },
+    { "name": "Limpieza básica de pies", "category": "manicura-pedicura", "price_type": "fixed", "price": 20000, "duration_min": 40 },
+    { "name": "Soft gel", "category": "manicura-pedicura", "price_type": "from", "price": 88000, "duration_min": 150 },
+    { "name": "Pedicura gel evolution", "category": "manicura-pedicura", "price_type": "fixed", "price": 27000, "duration_min": 60 },
+    { "name": "Tips poligel-acrílico hasta largo #2", "category": "manicura-pedicura", "price_type": "from", "price": 90000, "duration_min": 180 },
+    { "name": "Manicura de hombre tradicional", "category": "manicura-pedicura", "price_type": "fixed", "price": 19000, "duration_min": 60 },
+    { "name": "Acri-pies", "category": "manicura-pedicura", "price_type": "from", "price": 90000, "duration_min": 150 },
+    { "name": "Esculpidas poligel-acrílico hasta largo #2", "category": "manicura-pedicura", "price_type": "from", "price": 100000, "duration_min": 160 },
+    { "name": "Semipermanente de hombre", "category": "manicura-pedicura", "price_type": "fixed", "price": 35000, "duration_min": 60 },
+
+    { "name": "Retiro sistema Kintsugi", "category": "adicionales-unas", "price_type": "range", "price": 20000, "duration_min": 25, "notes": "Si se aplica un nuevo sistema a partir de semipermanente, cuesta $15.000" },
+    { "name": "Retiro sistema otro lugar", "category": "adicionales-unas", "price_type": "range", "price": 25000, "duration_min": 25, "notes": "Si se aplica un nuevo sistema a partir de semipermanente, cuesta $20.000" },
+    { "name": "Retiro semipermanente", "category": "adicionales-unas", "price_type": "range", "price": 7000, "duration_min": 15 },
+    { "name": "Extra por largo de sistemas", "category": "adicionales-unas", "price_type": "range", "price": 7000, "notes": "Por uña" },
+    { "name": "Reparación por uña", "category": "adicionales-unas", "price_type": "range", "price": 3000, "notes": "Por uña" },
+    { "name": "Alargamiento por uña, largo #3 en adelante", "category": "adicionales-unas", "price_type": "range", "price": 7000, "notes": "Por uña" },
+    { "name": "Charms", "category": "adicionales-unas", "price_type": "range", "price": 2000, "price_max": 7000, "notes": "Valor por cada uña" },
+    { "name": "Pedrería", "category": "adicionales-unas", "price_type": "range", "price": 1000, "price_max": 15000, "notes": "Por uña; depende del diseño, la decoración básica está incluida" },
+    { "name": "Decoración abstracta", "category": "adicionales-unas", "price_type": "range", "price": 5000, "price_max": 10000 },
+    { "name": "Relieves", "category": "adicionales-unas", "price_type": "range", "price": 2000, "price_max": 15000, "notes": "Francés sin texturas, en tono plano" },
+    { "name": "Arte 3D", "category": "adicionales-unas", "price_type": "range", "price": 5000, "price_max": 30000 },
+    { "name": "Efecto espejo", "category": "adicionales-unas", "price_type": "range", "price": 1000, "price_max": 3000, "notes": "Una uña decorada: pedrería básica, blooming, trazos o flores básicas, difuminado de un tono" },
+    { "name": "Efecto aurora", "category": "adicionales-unas", "price_type": "range", "price": 1000, "notes": "Por uña" },
+    { "name": "Ojo de gato", "category": "adicionales-unas", "price_type": "range", "price": 1000, "price_max": 3000, "notes": "Por uña" },
+    { "name": "Nail art", "category": "adicionales-unas", "price_type": "range", "price": 5000, "price_max": 30000, "notes": "Por uña" },
+
+    { "name": "Depilación con cera cejas", "category": "cejas-pestanas", "price_type": "fixed", "price": 20000, "duration_min": 25 },
+    { "name": "Depilación bozo", "category": "cejas-pestanas", "price_type": "fixed", "price": 10000, "duration_min": 10 },
+    { "name": "Cejas / bozo", "category": "cejas-pestanas", "price_type": "fixed", "price": 25000, "duration_min": 35 },
+    { "name": "Depilación cejas hilo", "category": "cejas-pestanas", "price_type": "fixed", "price": 25000, "duration_min": 30 },
+    { "name": "Depilación bozo hilo", "category": "cejas-pestanas", "price_type": "fixed", "price": 15000, "duration_min": 15 },
+    { "name": "Cejas / bozo hilo", "category": "cejas-pestanas", "price_type": "fixed", "price": 35000, "duration_min": 45 },
+    { "name": "Laminado de cejas", "category": "cejas-pestanas", "price_type": "fixed", "price": 50000, "duration_min": 40 },
+    { "name": "Lifting de pestañas", "category": "cejas-pestanas", "price_type": "fixed", "price": 70000, "duration_min": 60 },
+    { "name": "Pestañas punto a punto", "category": "cejas-pestanas", "price_type": "fixed", "price": 35000, "duration_min": 30 },
+    { "name": "Cejas en henna con cera", "category": "cejas-pestanas", "price_type": "fixed", "price": 40000, "duration_min": 40 },
+    { "name": "Cejas en henna con hilo", "category": "cejas-pestanas", "price_type": "fixed", "price": 45000, "duration_min": 50 },
+
+    { "name": "Depilación axilas", "category": "depilacion", "price_type": "fixed", "price": 15000, "duration_min": 20 },
+    { "name": "Depilación media pierna", "category": "depilacion", "price_type": "from", "price": 35000, "duration_min": 40 },
+    { "name": "Pierna completa", "category": "depilacion", "price_type": "from", "price": 48000, "duration_min": 60 },
+    { "name": "Bikini", "category": "depilacion", "price_type": "from", "price": 60000, "duration_min": 40 },
+
+    { "name": "Maquillaje social", "category": "maquillaje", "price_type": "from", "price": 50000 },
+    { "name": "Maquillaje quinceañera / novia", "category": "maquillaje", "price_type": "from", "price": 150000 },
+
+    { "name": "Martes 2x1", "category": "promociones", "price_type": "fixed", "price": 0, "notes": "No incluye retiros" }
+  ],
+  "professionals": [
+    {
+      "name": "Nico",
+      "role": "Manicura y sistemas",
+      "color": "#C9A04A",
+      "active": true,
+      "categories": ["manicura-pedicura", "adicionales-unas"],
+      "schedule": [
+        { "weekday": 0, "start": "08:00", "end": "19:00" },
+        { "weekday": 1, "start": "08:00", "end": "19:00" },
+        { "weekday": 2, "start": "08:00", "end": "19:00" },
+        { "weekday": 4, "start": "08:00", "end": "19:00" },
+        { "weekday": 5, "start": "08:00", "end": "19:00" }
+      ]
+    },
+    {
+      "name": "Marce",
+      "role": "Color y cabello",
+      "color": "#D6A76A",
+      "active": true,
+      "categories": ["cabello"],
+      "schedule": [
+        { "weekday": 0, "start": "08:00", "end": "19:00" },
+        { "weekday": 2, "start": "08:00", "end": "19:00" },
+        { "weekday": 3, "start": "08:00", "end": "19:00" },
+        { "weekday": 4, "start": "08:00", "end": "19:00" },
+        { "weekday": 5, "start": "08:00", "end": "19:00" }
+      ]
+    },
+    {
+      "name": "Laura",
+      "role": "Pedicura y montajes",
+      "color": "#B98B9C",
+      "active": true,
+      "categories": ["manicura-pedicura", "adicionales-unas"],
+      "schedule": [
+        { "weekday": 0, "start": "08:00", "end": "19:00" },
+        { "weekday": 1, "start": "08:00", "end": "19:00" },
+        { "weekday": 3, "start": "08:00", "end": "19:00" },
+        { "weekday": 5, "start": "08:00", "end": "19:00" }
+      ]
+    },
+    {
+      "name": "Danna",
+      "role": "Cejas, pestañas y maquillaje",
+      "color": "#8FA9A0",
+      "active": true,
+      "categories": ["cejas-pestanas", "depilacion", "maquillaje"],
+      "schedule": [
+        { "weekday": 1, "start": "08:00", "end": "19:00" },
+        { "weekday": 2, "start": "08:00", "end": "19:00" },
+        { "weekday": 3, "start": "08:00", "end": "19:00" },
+        { "weekday": 4, "start": "08:00", "end": "19:00" },
+        { "weekday": 5, "start": "08:00", "end": "19:00" }
+      ]
+    },
+    {
+      "name": "Yuliana",
+      "role": "Manicura y pedicura",
+      "color": "#B98B9C",
+      "active": false,
+      "categories": ["manicura-pedicura"],
+      "schedule": []
+    },
+    {
+      "name": "Eliana",
+      "role": "Manicura y pedicura",
+      "color": "#B98B9C",
+      "active": false,
+      "categories": ["manicura-pedicura"],
+      "schedule": []
+    }
+  ]
+}

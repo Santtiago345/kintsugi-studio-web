@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-8 text-center">
@@ -11,12 +13,20 @@ export default function Home() {
         Kintsugi Studio. Esqueleto del sitio público: esta vista se reemplaza por
         el home con reserva, servicios y galería de la Fase 1.
       </p>
-      <a
-        href="#reservar"
-        className="rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink"
-      >
-        Reservar mi cita
-      </a>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#reservar"
+          className="rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink"
+        >
+          Reservar mi cita
+        </a>
+        <Link
+          href="/servicios"
+          className="rounded-full border border-gold/40 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne"
+        >
+          Ver servicios
+        </Link>
+      </div>
     </main>
   );
 }
