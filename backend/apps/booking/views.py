@@ -1,0 +1,113 @@
+import datetime
+
+from rest_framework import mixins, status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.catalog.models import Professional
+
+from .models import Appointment
+from .serializers import AppointmentCreateSerializer, AppointmentSerializer
+from .services import BookingError, OverlapError, available_slots, create_appointment
+
+
+class AvailabilityView(APIView):
+    """Devuelve los huecos libres de un profesional para una fecha y duración dadas."""
+
+    def get(self, request):
+        params = request.query_params
+
+        try:
+            professional_id = int(params.get("professional", ""))
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "El parámetro 'professional' es obligatorio y numérico."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        date_raw = params.get("date")
+        if not date_raw:
+            return Response(
+                {"detail": "El parámetro 'date' es obligatorio (YYYY-MM-DD)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            day = datetime.date.fromisoformat(date_raw)
+        except ValueError:
+            return Response(
+                {"detail": "El parámetro 'date' no es una fecha válida (YYYY-MM-DD)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            duration = int(params.get("duration", ""))
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "El parámetro 'duration' es obligatorio y en minutos."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if duration <= 0:
+            return Response(
+                {"detail": "El parámetro 'duration' debe ser positivo."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            professional = Professional.objects.get(pk=professional_id, is_active=True)
+        except Professional.DoesNotExist:
+            return Response(
+                {"detail": "Profesional no encontrado o inactivo."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        slots = available_slots(professional, day, duration)
+        return Response(
+            {
+                "professional": professional.name,
+                "date": date_raw,
+                "duration": duration,
+                "slots": slots,
+            }
+        )
+
+
+class AppointmentViewSet(
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = Appointment.objects.select_related("professional").prefetch_related(
+        "items__service"
+    )
+    serializer_class = AppointmentSerializer
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return AppointmentCreateSerializer
+        return AppointmentSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            appointment = create_appointment(
+                professional=data["professional"],
+                date=data["date"],
+                start_time=data["start_time"],
+                services=data["services"],
+                client_name=data["client_name"],
+                client_phone=data.get("client_phone", ""),
+                client_email=data.get("client_email", ""),
+                notes=data.get("notes", ""),
+            )
+        except OverlapError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+        except BookingError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(
+            AppointmentSerializer(appointment).data,
+            status=status.HTTP_201_CREATED,
+        )
