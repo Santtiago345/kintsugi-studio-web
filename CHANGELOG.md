@@ -37,6 +37,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   actualizan el stock; endpoints `/api/v1/products/` y `/api/v1/movements/`.
 - Endpoint `/api/v1/dashboard/daily/` con el resumen diario (citas, estado, no-show y
   ocupación).
+- Comando `seed_demo` para cargar datos de demostración (catálogo, clientes, citas e
+  inventario).
+- Vercel Analytics en el frontend (`@vercel/analytics` + `<Analytics />` + `vercel.json`).
 - Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
 
 ### Cambiado

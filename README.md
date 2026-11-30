@@ -5,7 +5,7 @@ Sitio web oficial, reserva de citas y sistema de gestión (**CRM + ERP ligero**)
 
 **Equipo:** Santiago Neuta · David Mateo Ballesteros
 **Cliente:** Kintsugi Studio
-**Estado:** descubrimiento cerrado · alcance y arquitectura definidos · esqueleto `backend/` + `frontend/` y CI/CD listos · dominio en implementación
+**Estado:** descubrimiento cerrado · alcance y arquitectura definidos · MVP completo (S0–S6) · CI/CD activo · Vercel Analytics habilitado
 
 ---
 
@@ -227,6 +227,7 @@ cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 python manage.py migrate
+python manage.py seed_demo                         # catálogo (72 servicios) + demo (clientes, citas, inventario)
 python manage.py runserver                          # http://localhost:8000/api/v1/health/
 
 # Frontend
@@ -237,6 +238,18 @@ npm run dev                                         # http://localhost:3000
 # O con Docker (Postgres + backend)
 docker compose up --build
 ```
+
+#### Despliegue
+
+| Componente | Destino | Variable de entorno clave |
+|---|---|---|
+| Frontend (Next.js) | Vercel | `NEXT_PUBLIC_API_URL` (URL del backend) |
+| Backend (Django) | Railway / Render | `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` |
+| Base de datos | Neon / Supabase | `DATABASE_URL` |
+
+El frontend incluye **Vercel Analytics** (`@vercel/analytics` + `<Analytics />`), ya habilitado
+en el proyecto de Vercel. En Vercel, el directorio raíz del proyecto es `frontend/`
+(`frontend/vercel.json` fija `framework: nextjs`).
 
 ### Documentación
 
@@ -314,8 +327,8 @@ and history), client (own data in read-only mode).
 Django Admin/Unfold, with Redis/Huey for background jobs, S3-compatible storage, Google
 Calendar, WhatsApp Cloud API, and a payment gateway adapter.
 
-**Status:** discovery closed; scope and architecture defined; `backend/` + `frontend/` skeleton
-and CI/CD ready; domain implementation in progress.
+**Status:** discovery closed; scope and architecture defined; **MVP complete (S0–S6)**; CI/CD
+active; Vercel Analytics enabled.
 
 ### Repository layout
 
