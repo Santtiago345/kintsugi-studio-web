@@ -1,14 +1,28 @@
 import datetime
 
-from rest_framework import mixins, status, viewsets
+from django_filters import rest_framework as drf_filters
+from rest_framework import filters, mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.catalog.models import Professional
 
 from .models import Appointment
-from .serializers import AppointmentCreateSerializer, AppointmentSerializer
+from .serializers import (
+    AppointmentCreateSerializer,
+    AppointmentSerializer,
+    AppointmentUpdateSerializer,
+)
 from .services import BookingError, OverlapError, available_slots, create_appointment
+
+
+class AppointmentFilter(drf_filters.FilterSet):
+    date_from = drf_filters.DateFilter(field_name="date", lookup_expr="gte")
+    date_to = drf_filters.DateFilter(field_name="date", lookup_expr="lte")
+
+    class Meta:
+        model = Appointment
+        fields = ["date", "professional", "status", "client", "date_from", "date_to"]
 
 
 class AvailabilityView(APIView):
@@ -72,18 +86,26 @@ class AvailabilityView(APIView):
 
 
 class AppointmentViewSet(
+    mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
     queryset = Appointment.objects.select_related("professional").prefetch_related(
         "items__service"
     )
     serializer_class = AppointmentSerializer
+    filter_backends = [drf_filters.DjangoFilterBackend, filters.OrderingFilter]
+    filterset_class = AppointmentFilter
+    ordering_fields = ["date", "start_time"]
+    ordering = ["date", "start_time"]
 
     def get_serializer_class(self):
         if self.action == "create":
             return AppointmentCreateSerializer
+        if self.action in ("update", "partial_update"):
+            return AppointmentUpdateSerializer
         return AppointmentSerializer
 
     def create(self, request, *args, **kwargs):
@@ -101,6 +123,7 @@ class AppointmentViewSet(
                 client_phone=data.get("client_phone", ""),
                 client_email=data.get("client_email", ""),
                 notes=data.get("notes", ""),
+                client=data.get("client"),
             )
         except OverlapError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
@@ -111,3 +134,11 @@ class AppointmentViewSet(
             AppointmentSerializer(appointment).data,
             status=status.HTTP_201_CREATED,
         )
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(AppointmentSerializer(instance).data)

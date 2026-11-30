@@ -29,6 +29,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Acción `GET /api/v1/services/{id}/professionals/` para listar profesionales por servicio.
 - Página `/reservar` con flujo de reserva multi-paso (servicio → profesional → fecha/hora →
   datos → confirmación `pending`).
+- App `clients`: modelo `Client`, normalización de teléfono/correo y detección de duplicados.
+- Endpoints `/api/v1/clients/` con historial (`/appointments/`) y duplicados (`/duplicates/`).
+- Vinculación de `Appointment` a `Client` (FK opcional) y gestión de estado (`PATCH`), con
+  listado filtrable por fecha, profesional y estado para la agenda.
 - Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
 
 ### Cambiado

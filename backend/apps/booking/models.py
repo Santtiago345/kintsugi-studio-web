@@ -17,6 +17,13 @@ class Appointment(TimeStampedModel):
         on_delete=models.PROTECT,
         related_name="appointments",
     )
+    client = models.ForeignKey(
+        "clients.Client",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="appointments",
+    )
     client_name = models.CharField(max_length=120)
     client_phone = models.CharField(max_length=30, blank=True)
     client_email = models.EmailField(blank=True)
