@@ -23,7 +23,7 @@
 | Alcance | **Definido por fases** (MVP, Fase 2, roadmap). |
 | Arquitectura y stack | **Decididos** (Opción B: Django + DRF + Next.js + PostgreSQL). |
 | Repositorio del producto | Creado; esqueleto `backend/` + `frontend/` y catálogo S1 en `develop`. |
-| Implementación | **S0–S5 completos**; S6 (cierre y despliegue) en curso. |
+| Implementación | **S0–S6 completos**; MVP cerrado. Pendiente: autenticación/roles y despliegue real del backend. |
 | Entregables del curso | Borradores avanzados en inglés en `_local/curso/entregables/` (propuesta, Workshop 1, Workshop 2). |
 | Datos sensibles | Analizados y guardados **solo** en `_local/kintsugi/datos/analysis/` (fuera de Git). |
 
@@ -224,7 +224,7 @@ Duración objetivo: **4–6 semanas** de trabajo parcial de dos personas.
 | **S3. Reserva pública** | Flujo de reserva (servicio → profesional → fecha/hora → datos → confirmación `pending`). | ✓ Hecho (30/11/2026): página `/reservar` multi-paso + endpoint de profesionales por servicio. |
 | **S4. Panel y CRM** | Agenda diaria/semanal, gestión de citas, ficha e historial, detección de duplicados. | ✓ Hecho (30/11/2026): app `clients` (historial + duplicados), `PATCH` de estado de citas, listado filtrable por fecha/profesional/estado. |
 | **S5. Inventario y tablero** | Inventario con movimientos, tablero diario (citas, ocupación, no-show). | ✓ Hecho (30/11/2026): apps `inventory` (productos y movimientos) y `dashboard` (resumen diario). |
-| **S6. Cierre y despliegue** | Pruebas, seed de demostración, despliegue, capacitación, documentación. | CI verde, demo de 5–10 min, guía de uso. |
+| **S6. Cierre y despliegue** | Pruebas, seed de demostración, despliegue, capacitación, documentación. | ✓ Hecho (30/11/2026): `seed_demo`, Vercel Analytics, guía de despliegue y README; despliegue real del backend pendiente de credenciales. |
 
 **Regla de secuencia:** el motor de disponibilidad y la agenda van antes que cualquier pantalla
 bonita. Es el corazón del producto y el mayor riesgo técnico.
