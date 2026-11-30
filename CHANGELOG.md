@@ -22,6 +22,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   `ProfessionalService`, `Schedule` y `ScheduleException`; API REST `/api/v1/services/`,
   `/api/v1/categories/` y `/api/v1/professionals/`; comando `seed_catalog` con los 72 servicios.
 - Página `/servicios` en el frontend que consume el catálogo por categoría, precio y duración.
+- App `booking` en el backend: modelos `Appointment` y `AppointmentItem`, motor de
+  disponibilidad y prevención de solapamientos con bloqueo de fila.
+- Endpoints `/api/v1/availability/` (huecos libres) y `/api/v1/appointments/` (crear y
+  consultar citas).
+- Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
 
 ### Cambiado
 

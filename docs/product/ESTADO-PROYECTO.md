@@ -23,7 +23,7 @@
 | Alcance | **Definido por fases** (MVP, Fase 2, roadmap). |
 | Arquitectura y stack | **Decididos** (Opción B: Django + DRF + Next.js + PostgreSQL). |
 | Repositorio del producto | Creado; esqueleto `backend/` + `frontend/` y catálogo S1 en `develop`. |
-| Implementación | **S0 y S1 completos**; S2 (agenda y disponibilidad) en curso. |
+| Implementación | **S0, S1 y S2 completos**; S3 (reserva pública) en curso. |
 | Entregables del curso | Borradores avanzados en inglés en `_local/curso/entregables/` (propuesta, Workshop 1, Workshop 2). |
 | Datos sensibles | Analizados y guardados **solo** en `_local/kintsugi/datos/analysis/` (fuera de Git). |
 
@@ -220,7 +220,7 @@ Duración objetivo: **4–6 semanas** de trabajo parcial de dos personas.
 |---|---|---|
 | **S0. Cimientos** | Esqueleto `backend/` + `frontend/`, Docker Compose, `.env.example`, CI en GitHub Actions, ADRs. | ✓ Hecho (24/11/2026): esqueleto, Compose, `.env.example` y CI listos. |
 | **S1. Dominio y catálogo** | Modelos `Service`, `ServiceCategory`, `Professional`, `ProfessionalService`, `Schedule`, `ScheduleException`; seed con los 72 servicios. | ✓ Hecho (29/11/2026): API `/api/v1/*` + seed de 72 servicios + página `/servicios`. |
-| **S2. Agenda y disponibilidad** | `Appointment`, `AppointmentItem`, motor de disponibilidad, bloqueo temporal, prevención de solapamientos. | Tests de concurrencia; no se vende dos veces el mismo bloque. |
+| **S2. Agenda y disponibilidad** | `Appointment`, `AppointmentItem`, motor de disponibilidad, bloqueo temporal, prevención de solapamientos. | ✓ Hecho (30/11/2026): app `booking`, endpoints `/api/v1/availability/` y `/api/v1/appointments/`, test de concurrencia en Postgres. |
 | **S3. Reserva pública** | Flujo de reserva (servicio → profesional → fecha/hora → datos → confirmación `pending`). | Un visitante completa una reserva sin intervención del salón. |
 | **S4. Panel y CRM** | Agenda diaria/semanal, gestión de citas, ficha e historial, detección de duplicados. | El salón opera el día desde el panel; historial con fotos/notas. |
 | **S5. Inventario y tablero** | Inventario con movimientos, tablero diario (citas, ocupación, no-show). | Inventario y tablero reflejan la operación real. |
