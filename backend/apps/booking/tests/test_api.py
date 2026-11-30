@@ -103,3 +103,46 @@ def test_retrieve_appointment(professional, service):
 
     assert response.status_code == 200
     assert response.json()["client_name"] == "Ana"
+
+
+@pytest.mark.django_db
+def test_update_appointment_status(professional, service):
+    client = APIClient()
+    payload = {
+        "professional": professional.id,
+        "services": [service.id],
+        "date": "2026-11-30",
+        "start_time": "10:00",
+        "client_name": "Ana",
+    }
+    created = client.post("/api/v1/appointments/", payload, format="json").json()
+
+    response = client.patch(
+        f"/api/v1/appointments/{created['id']}/",
+        {"status": "confirmed"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "confirmed"
+    assert response.json()["status_label"] == "Confirmada"
+
+
+@pytest.mark.django_db
+def test_list_appointments_filtered_by_date(professional, service):
+    client = APIClient()
+    payload = {
+        "professional": professional.id,
+        "services": [service.id],
+        "date": "2026-11-30",
+        "start_time": "10:00",
+        "client_name": "Ana",
+    }
+    client.post("/api/v1/appointments/", payload, format="json")
+
+    same_day = client.get("/api/v1/appointments/", {"date": "2026-11-30"})
+    other_day = client.get("/api/v1/appointments/", {"date": "2026-12-01"})
+
+    assert same_day.status_code == 200
+    assert len(same_day.json()) == 1
+    assert len(other_day.json()) == 0

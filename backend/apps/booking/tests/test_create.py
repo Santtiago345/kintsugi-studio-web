@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from apps.catalog.models import Professional, Service, ServiceCategory
+from apps.clients.models import Client
 
 from ..models import Appointment, AppointmentStatus
 from ..services import BookingError, OverlapError, create_appointment
@@ -176,3 +177,19 @@ def test_service_without_duration_is_rejected(professional):
             services=[service],
             client_name="Ana",
         )
+
+
+@pytest.mark.django_db
+def test_create_with_client_link(professional, service):
+    client = Client.objects.create(name="Ana")
+
+    appointment = create_appointment(
+        professional=professional,
+        date=MONDAY,
+        start_time="10:00",
+        services=[service],
+        client_name="Ana",
+        client=client,
+    )
+
+    assert appointment.client == client
