@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -14,7 +15,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className="bg-ink font-sans text-pearl antialiased">{children}</body>
+      <body className="bg-ink font-sans text-pearl antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
