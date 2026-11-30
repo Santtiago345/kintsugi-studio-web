@@ -33,6 +33,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Endpoints `/api/v1/clients/` con historial (`/appointments/`) y duplicados (`/duplicates/`).
 - Vinculación de `Appointment` a `Client` (FK opcional) y gestión de estado (`PATCH`), con
   listado filtrable por fecha, profesional y estado para la agenda.
+- App `inventory`: modelos `Product` y `StockMovement` con entradas, salidas y ajustes que
+  actualizan el stock; endpoints `/api/v1/products/` y `/api/v1/movements/`.
+- Endpoint `/api/v1/dashboard/daily/` con el resumen diario (citas, estado, no-show y
+  ocupación).
 - Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
 
 ### Cambiado
