@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Professional, Service
 from apps.catalog.serializers import ServiceSerializer
+from apps.clients.models import Client
 
 from .models import Appointment, AppointmentItem
 
@@ -24,6 +25,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "professional",
+            "client",
             "client_name",
             "client_phone",
             "client_email",
@@ -45,6 +47,11 @@ class AppointmentCreateSerializer(serializers.Serializer):
         queryset=Service.objects.filter(is_active=True),
         many=True,
     )
+    client = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.filter(is_active=True),
+        required=False,
+        allow_null=True,
+    )
     date = serializers.DateField()
     start_time = serializers.TimeField()
     client_name = serializers.CharField(max_length=120)
@@ -56,3 +63,9 @@ class AppointmentCreateSerializer(serializers.Serializer):
         if not value:
             raise serializers.ValidationError("Debe incluir al menos un servicio.")
         return value
+
+
+class AppointmentUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = ["status", "notes", "client"]

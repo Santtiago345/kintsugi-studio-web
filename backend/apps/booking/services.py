@@ -139,6 +139,7 @@ def create_appointment(
     client_phone="",
     client_email="",
     notes="",
+    client=None,
 ):
     """Crea una cita validando que no se solape; serializa con lock sobre el profesional."""
     professional = Professional.objects.select_for_update().get(pk=professional.pk)
@@ -167,6 +168,7 @@ def create_appointment(
 
     appointment = Appointment.objects.create(
         professional=professional,
+        client=client,
         client_name=client_name,
         client_phone=client_phone,
         client_email=client_email,
