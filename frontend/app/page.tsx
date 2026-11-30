@@ -14,12 +14,12 @@ export default function Home() {
         el home con reserva, servicios y galería de la Fase 1.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <a
-          href="#reservar"
+        <Link
+          href="/reservar"
           className="rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink"
         >
           Reservar mi cita
-        </a>
+        </Link>
         <Link
           href="/servicios"
           className="rounded-full border border-gold/40 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne"

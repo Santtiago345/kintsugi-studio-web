@@ -1,5 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from .models import Professional, Service, ServiceCategory
 from .serializers import (
@@ -23,6 +25,18 @@ class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["name", "notes"]
     ordering_fields = ["name", "price", "duration_min"]
     ordering = ["category__order", "name"]
+
+    @action(detail=True, methods=["get"])
+    def professionals(self, request, pk=None):
+        """Profesionales activos que ofrecen el servicio."""
+        service = self.get_object()
+        professionals = (
+            Professional.objects.filter(
+                is_active=True,
+                professional_services__service=service,
+            ).distinct()
+        )
+        return Response(ProfessionalSerializer(professionals, many=True).data)
 
 
 class ProfessionalViewSet(viewsets.ReadOnlyModelViewSet):

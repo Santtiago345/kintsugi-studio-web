@@ -26,6 +26,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   disponibilidad y prevención de solapamientos con bloqueo de fila.
 - Endpoints `/api/v1/availability/` (huecos libres) y `/api/v1/appointments/` (crear y
   consultar citas).
+- Acción `GET /api/v1/services/{id}/professionals/` para listar profesionales por servicio.
+- Página `/reservar` con flujo de reserva multi-paso (servicio → profesional → fecha/hora →
+  datos → confirmación `pending`).
 - Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
 
 ### Cambiado
