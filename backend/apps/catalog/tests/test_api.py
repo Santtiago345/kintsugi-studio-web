@@ -1,7 +1,12 @@
 import pytest
 from rest_framework.test import APIClient
 
-from apps.catalog.models import Professional, Service, ServiceCategory
+from apps.catalog.models import (
+    Professional,
+    ProfessionalService,
+    Service,
+    ServiceCategory,
+)
 
 
 @pytest.fixture
@@ -53,6 +58,19 @@ def test_list_categories(catalog):
 @pytest.mark.django_db
 def test_list_professionals_excludes_inactive(catalog):
     response = APIClient().get("/api/v1/professionals/")
+
+    assert response.status_code == 200
+    assert [item["name"] for item in response.json()] == ["Nico"]
+
+
+@pytest.mark.django_db
+def test_service_professionals_action(catalog):
+    hair, _ = catalog
+    balayage = Service.objects.get(name="Balayage")
+    nico = Professional.objects.get(name="Nico")
+    ProfessionalService.objects.create(professional=nico, service=balayage)
+
+    response = APIClient().get(f"/api/v1/services/{balayage.id}/professionals/")
 
     assert response.status_code == 200
     assert [item["name"] for item in response.json()] == ["Nico"]
