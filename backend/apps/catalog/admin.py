@@ -27,8 +27,9 @@ class ServiceAdmin(admin.ModelAdmin):
 
 @admin.register(Professional)
 class ProfessionalAdmin(admin.ModelAdmin):
-    list_display = ("name", "role", "color", "is_active")
+    list_display = ("name", "role", "color", "user", "is_active")
     list_editable = ("color", "is_active")
+    raw_id_fields = ("user",)
     search_fields = ("name", "role")
 
 

@@ -2,6 +2,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.response import Response
 
+from apps.accounts.permissions import IsStaffRole
+
 from .models import Product, StockMovement
 from .serializers import (
     ProductSerializer,
@@ -14,6 +16,7 @@ from .services import InsufficientStockError, apply_movement
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
+    permission_classes = [IsStaffRole]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["name", "sku"]
     ordering_fields = ["name", "stock", "cost"]
@@ -28,6 +31,7 @@ class StockMovementViewSet(
 ):
     queryset = StockMovement.objects.select_related("product")
     serializer_class = StockMovementSerializer
+    permission_classes = [IsStaffRole]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ["product", "movement_type"]
     ordering = ["-created_at"]

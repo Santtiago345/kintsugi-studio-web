@@ -3,6 +3,7 @@ import datetime
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.permissions import IsStaffRole
 from apps.booking.models import Appointment, AppointmentStatus
 from apps.catalog.models import Schedule
 
@@ -13,6 +14,8 @@ def _minutes(value):
 
 class DailySummaryView(APIView):
     """Resumen diario: citas, estado, no-show y ocupación."""
+
+    permission_classes = [IsStaffRole]
 
     def get(self, request):
         date_raw = request.query_params.get("date")

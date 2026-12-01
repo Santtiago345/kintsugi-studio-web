@@ -1,6 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from .models import Professional, Service, ServiceCategory
@@ -14,12 +15,14 @@ from .serializers import (
 class ServiceCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = ServiceCategory.objects.all()
     serializer_class = ServiceCategorySerializer
+    permission_classes = [AllowAny]
     pagination_class = None
 
 
 class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Service.objects.filter(is_active=True).select_related("category")
     serializer_class = ServiceSerializer
+    permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["category__slug", "price_type"]
     search_fields = ["name", "notes"]
@@ -42,4 +45,5 @@ class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
 class ProfessionalViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Professional.objects.filter(is_active=True)
     serializer_class = ProfessionalSerializer
+    permission_classes = [AllowAny]
     pagination_class = None

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -94,6 +95,14 @@ class Professional(TimeStampedModel):
     role = models.CharField(max_length=120, blank=True)
     color = models.CharField(max_length=9, default="#C9A04A")
     is_active = models.BooleanField(default=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="professional_profile",
+        help_text="Usuario que puede consultar la agenda de este profesional.",
+    )
 
     class Meta:
         verbose_name = "Profesional"
