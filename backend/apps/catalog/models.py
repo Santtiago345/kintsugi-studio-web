@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 
 class PriceType(models.TextChoices):
@@ -75,6 +76,8 @@ class Service(TimeStampedModel):
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
+    history = HistoricalRecords()
+
     class Meta:
         verbose_name = "Servicio"
         verbose_name_plural = "Servicios"
@@ -103,6 +106,8 @@ class Professional(TimeStampedModel):
         related_name="professional_profile",
         help_text="Usuario que puede consultar la agenda de este profesional.",
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Profesional"

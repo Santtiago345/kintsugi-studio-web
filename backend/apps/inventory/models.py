@@ -1,4 +1,5 @@
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 from apps.catalog.models import TimeStampedModel
 
@@ -16,6 +17,8 @@ class Product(TimeStampedModel):
     )
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Producto"

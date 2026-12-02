@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 
 from .models import (
     Professional,
@@ -18,7 +19,7 @@ class ServiceCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Service)
-class ServiceAdmin(admin.ModelAdmin):
+class ServiceAdmin(SimpleHistoryAdmin):
     list_display = ("name", "category", "price_type", "price", "duration_min", "duration_max", "is_active")
     list_filter = ("category", "price_type", "is_active")
     search_fields = ("name", "notes")
@@ -26,7 +27,7 @@ class ServiceAdmin(admin.ModelAdmin):
 
 
 @admin.register(Professional)
-class ProfessionalAdmin(admin.ModelAdmin):
+class ProfessionalAdmin(SimpleHistoryAdmin):
     list_display = ("name", "role", "color", "user", "is_active")
     list_editable = ("color", "is_active")
     raw_id_fields = ("user",)
