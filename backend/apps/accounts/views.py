@@ -1,4 +1,5 @@
-from rest_framework import status
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,6 +14,23 @@ class MeView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        responses=inline_serializer(
+            name="MeResponse",
+            fields={
+                "id": serializers.IntegerField(),
+                "username": serializers.CharField(),
+                "email": serializers.EmailField(allow_null=True),
+                "first_name": serializers.CharField(),
+                "last_name": serializers.CharField(),
+                "role": serializers.CharField(allow_null=True),
+                "is_staff": serializers.BooleanField(),
+                "is_superuser": serializers.BooleanField(),
+                "professional_id": serializers.IntegerField(allow_null=True),
+                "client_id": serializers.IntegerField(allow_null=True),
+            },
+        ),
+    )
     def get(self, request):
         user = request.user
         professional = getattr(user, "professional_profile", None)
@@ -39,6 +57,13 @@ class LogoutView(APIView):
 
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        request=inline_serializer(
+            name="LogoutRequest",
+            fields={"refresh": serializers.CharField()},
+        ),
+        responses={204: None},
+    )
     def post(self, request):
         raw = request.data.get("refresh")
         if not raw:
