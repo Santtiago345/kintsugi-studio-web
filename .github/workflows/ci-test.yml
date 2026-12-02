@@ -20,8 +20,11 @@ jobs:
       API_URL: ${{ secrets.TEST_API_URL }}
     steps:
       - name: Wait for the test API health check
-        if: ${{ env.API_URL != '' }}
         run: |
+          if [ -z "$API_URL" ]; then
+            echo "TEST_API_URL is not set; skipping the health check."
+            exit 0
+          fi
           for attempt in $(seq 1 30); do
             if curl -fsS "$API_URL/api/v1/health/"; then
               echo "Test API is healthy."
