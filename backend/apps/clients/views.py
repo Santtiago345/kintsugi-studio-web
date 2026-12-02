@@ -1,8 +1,11 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounts.permissions import IsStaffRole
+from apps.accounts.roles import is_client, is_professional, is_staff_role
 from apps.booking.models import Appointment
 from apps.booking.serializers import AppointmentSerializer
 
@@ -18,6 +21,24 @@ class ClientViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "phone", "email", "document"]
     ordering_fields = ["name", "created_at"]
     ordering = ["name"]
+
+    def get_permissions(self):
+        if self.action in ("create", "update", "partial_update", "destroy"):
+            return [IsStaffRole()]
+        return [IsAuthenticated()]
+
+    def get_queryset(self):
+        queryset = Client.objects.all()
+        user = self.request.user
+        if not user or not user.is_authenticated:
+            return queryset.none()
+        if is_staff_role(user):
+            return queryset
+        if is_professional(user):
+            return queryset.filter(appointments__professional__user=user).distinct()
+        if is_client(user):
+            return queryset.filter(user=user)
+        return queryset.none()
 
     @action(detail=True, methods=["get"])
     def appointments(self, request, pk=None):

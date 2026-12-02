@@ -2,9 +2,11 @@ import datetime
 
 from django_filters import rest_framework as drf_filters
 from rest_framework import filters, mixins, status, viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.roles import is_client, is_professional, is_staff_role
 from apps.catalog.models import Professional
 
 from .models import Appointment
@@ -27,6 +29,8 @@ class AppointmentFilter(drf_filters.FilterSet):
 
 class AvailabilityView(APIView):
     """Devuelve los huecos libres de un profesional para una fecha y duración dadas."""
+
+    permission_classes = [AllowAny]
 
     def get(self, request):
         params = request.query_params
@@ -101,6 +105,24 @@ class AppointmentViewSet(
     ordering_fields = ["date", "start_time"]
     ordering = ["date", "start_time"]
 
+    def get_permissions(self):
+        if self.action == "create":
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        if not user or not user.is_authenticated:
+            return queryset.none()
+        if is_staff_role(user):
+            return queryset
+        if is_professional(user):
+            return queryset.filter(professional__user=user)
+        if is_client(user):
+            return queryset.filter(client__user=user)
+        return queryset.none()
+
     def get_serializer_class(self):
         if self.action == "create":
             return AppointmentCreateSerializer
@@ -113,6 +135,9 @@ class AppointmentViewSet(
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
+        # Solo el staff puede vincular una cita a una ficha de cliente existente.
+        client_obj = data.get("client") if is_staff_role(request.user) else None
+
         try:
             appointment = create_appointment(
                 professional=data["professional"],
@@ -123,7 +148,7 @@ class AppointmentViewSet(
                 client_phone=data.get("client_phone", ""),
                 client_email=data.get("client_email", ""),
                 notes=data.get("notes", ""),
-                client=data.get("client"),
+                client=client_obj,
             )
         except OverlapError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
@@ -136,8 +161,23 @@ class AppointmentViewSet(
         )
 
     def update(self, request, *args, **kwargs):
-        partial = kwargs.pop("partial", False)
         instance = self.get_object()
+        user = request.user
+        allowed = is_staff_role(user) or (
+            is_professional(user) and instance.professional.user_id == user.id
+        )
+        if not allowed:
+            return Response(
+                {"detail": "No tienes permiso para modificar esta cita."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if not is_staff_role(user) and "client" in request.data:
+            return Response(
+                {"detail": "Solo administradores pueden reasignar la clienta."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        partial = kwargs.pop("partial", False)
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         serializer.save()
