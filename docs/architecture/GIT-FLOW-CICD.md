@@ -28,13 +28,15 @@ feat/<tema> ──PR──▶ develop ──PR──▶ test ──PR──▶ m
 
 | Entorno | Rama | Despliegue actual | Cuándo se usa |
 |---|---|---|---|
-| `test` | `test` | Placeholder (Railway/Render + Vercel). | Probar una versión candidata antes de producción. |
-| `production` | `main` | Placeholder (Railway/Render + Vercel). | Entorno real del cliente. |
+| `test` | `test` | Render + Neon + Vercel (smoke test de salud en CI). | Probar una versión candidata antes de producción. |
+| `production` | `main` | Render + Neon + Vercel (smoke test de salud en CI). | Entorno real del cliente. |
 
 Los jobs de despliegue viven en [`ci-test.yml`](../../.github/workflows/ci-test.yml) y
-[`ci-prod.yml`](../../.github/workflows/ci-prod.yml). Hoy son placeholders: imprimen el paso y
-documentan qué secretos conectar. Cuando se definan los hosts se reemplazan por los comandos
-reales de `vercel` / `railway` / `render`.
+[`ci-prod.yml`](../../.github/workflows/ci-prod.yml). Render y Vercel despliegan al recibir el
+push; el job de GitHub espera a que `/api/v1/health/` responda usando los secretos
+`TEST_API_URL` y `PRODUCTION_API_URL`. Si el secreto no existe, el paso se omite.
+
+La configuración completa está en [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## 3. Pipeline de CI/CD
 
