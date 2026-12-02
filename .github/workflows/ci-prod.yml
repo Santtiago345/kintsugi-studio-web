@@ -16,8 +16,27 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     environment: production
+    env:
+      API_URL: ${{ secrets.PRODUCTION_API_URL }}
     steps:
-      - name: Deploy to production environment
+      - name: Wait for the production API health check
         run: |
-          echo "TODO: deploy backend and frontend to the 'production' environment."
-          echo "Requires approval and production secrets (DATABASE_URL, VERCEL_TOKEN, RAILWAY_TOKEN)."
+          if [ -z "$API_URL" ]; then
+            echo "PRODUCTION_API_URL is not set; skipping the health check."
+            exit 0
+          fi
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$API_URL/api/v1/health/"; then
+              echo "Production API is healthy."
+              exit 0
+            fi
+            echo "Attempt $attempt/30: API not ready yet, waiting 10s..."
+            sleep 10
+          done
+          echo "Production API did not become healthy in time."
+          exit 1
+
+      - name: Deployment notes
+        run: |
+          echo "Render deploys the backend and Vercel deploys the frontend from main."
+          echo "Set the PRODUCTION_API_URL environment secret to enable the health check."

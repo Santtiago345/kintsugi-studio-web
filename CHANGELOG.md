@@ -54,9 +54,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Auditoría de cambios con django-simple-history (`HistoricalRecords`) en `Client`,
   `Appointment`, `Product`, `Service` y `Professional`.
 - Autenticación de dos factores (TOTP) con django-otp: el admin usa `OTPAdminSite`.
+- Blueprint `render.yaml` y guía [`docs/architecture/DEPLOYMENT.md`](docs/architecture/DEPLOYMENT.md)
+  para desplegar backend (Render), base de datos (Neon) y frontend (Vercel).
+- WhiteNoise para servir los estáticos del admin en producción y `collectstatic` durante el
+  build de Docker.
+- Comando `bootstrap --if-empty`: crea roles, carga el catálogo solo si está vacío y crea el
+  superusuario desde `DJANGO_SUPERUSER_*`.
+- Detección automática de `ALLOWED_HOSTS` en Render/Railway y derivación de
+  `CSRF_TRUSTED_ORIGINS`.
+- Smoke test de `/api/v1/health/` en los workflows de `test` y `production` mediante los
+  secretos `TEST_API_URL` y `PRODUCTION_API_URL`.
 
 ### Cambiado
 
+- El contenedor del backend escucha en `$PORT`, ejecuta migraciones y `bootstrap` al arrancar,
+  y compila los estáticos en la imagen.
+- El CI define `DEBUG=True` y un `SECRET_KEY` de prueba para que los checks no dependan de un
+  `.env` local.
+- El backend falla al arrancar con `DEBUG=False` si `SECRET_KEY` sigue en el valor de desarrollo.
 - El catálogo de servicios ahora registra la duración por servicio; los rangos se modelan como
   mínimo y máximo y la agenda reserva el límite superior.
 - Se documentaron como pendientes las duraciones de adicionales de uñas y de maquillaje
