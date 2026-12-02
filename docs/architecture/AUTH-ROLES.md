@@ -110,8 +110,12 @@ Después, en el admin:
 
 - **`SECRET_KEY`**: en producción debe ser una cadena aleatoria de al menos 32 bytes; el valor
   por defecto es solo para desarrollo.
-- **2FA (django-otp)**: decidido para admin/operario, aún no implementado.
-- **Auditoría (django-simple-history)**: decidida, aún no implementada.
+- **2FA (django-otp)**: implementado con `OTPAdminSite` (TOTP) para el admin; los usuarios con
+  dispositivo OTP deben verificar el código, los demás usan el login normal.
+- **Auditoría (django-simple-history)**: implementada con `HistoricalRecords` en `Client`,
+  `Appointment`, `Product`, `Service` y `Professional`.
+- **API documentada (drf-spectacular)**: schema en `/api/v1/schema/`, Swagger en
+  `/api/v1/docs/` y ReDoc en `/api/v1/redoc/`.
 - **Permisos por objeto (django-guardian)**: no se requieren todavía; el filtrado por rol cubre
   el MVP.
 - **Portal del cliente**: la API ya soporta JWT, pero el frontend aún no tiene pantalla de
