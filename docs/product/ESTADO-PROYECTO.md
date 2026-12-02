@@ -1,6 +1,6 @@
 # Estado y rumbo del proyecto — Kintsugi Studio Web
 
-> **Documento maestro de control.** Última actualización: 10 de noviembre de 2026.
+> **Documento maestro de control.** Última actualización: 1 de diciembre de 2026.
 > Este documento no reemplaza las fuentes de negocio ni la decisión de stack: las ordena,
 > detecta huecos y fija el plan de ejecución.
 >
@@ -23,7 +23,7 @@
 | Alcance | **Definido por fases** (MVP, Fase 2, roadmap). |
 | Arquitectura y stack | **Decididos** (Opción B: Django + DRF + Next.js + PostgreSQL). |
 | Repositorio del producto | Creado; esqueleto `backend/` + `frontend/` y catálogo S1 en `develop`. |
-| Implementación | **S0–S6 completos**; MVP cerrado. Pendiente: autenticación/roles y despliegue real del backend. |
+| Implementación | **S0–S6 + autenticación/roles**. MVP cerrado. Pendiente: despliegue real del backend, 2FA y auditoría. |
 | Entregables del curso | Borradores avanzados en inglés en `_local/curso/entregables/` (propuesta, Workshop 1, Workshop 2). |
 | Datos sensibles | Analizados y guardados **solo** en `_local/kintsugi/datos/analysis/` (fuera de Git). |
 
@@ -225,6 +225,7 @@ Duración objetivo: **4–6 semanas** de trabajo parcial de dos personas.
 | **S4. Panel y CRM** | Agenda diaria/semanal, gestión de citas, ficha e historial, detección de duplicados. | ✓ Hecho (30/11/2026): app `clients` (historial + duplicados), `PATCH` de estado de citas, listado filtrable por fecha/profesional/estado. |
 | **S5. Inventario y tablero** | Inventario con movimientos, tablero diario (citas, ocupación, no-show). | ✓ Hecho (30/11/2026): apps `inventory` (productos y movimientos) y `dashboard` (resumen diario). |
 | **S6. Cierre y despliegue** | Pruebas, seed de demostración, despliegue, capacitación, documentación. | ✓ Hecho (30/11/2026): `seed_demo`, Vercel Analytics, guía de despliegue y README; despliegue real del backend pendiente de credenciales. |
+| **S7. Autenticación y roles** | JWT, grupos Operario/Administrador/Profesional/Cliente, permisos por endpoint y filtrado de datos. | ✓ Hecho (01/12/2026): `/api/v1/auth/*`, roles, vínculos de perfil y matriz de permisos. |
 
 **Regla de secuencia:** el motor de disponibilidad y la agenda van antes que cualquier pantalla
 bonita. Es el corazón del producto y el mayor riesgo técnico.
@@ -248,11 +249,15 @@ bonita. Es el corazón del producto y el mayor riesgo técnico.
 
 ## 10. Próxima acción inmediata
 
-1. **Cerrar el alcance del portal del cliente** (invitado vs cuenta) y del tablero diario.
-2. **Pedir al cliente** los datos aún faltantes: duraciones de adicionales de uñas y de
-   maquillaje, leyenda de colores y logo vectorial.
-3. ~~Crear el esqueleto técnico~~ — **hecho**: `backend/`, `frontend/`, Docker y CI en ramas
-   `main`/`develop`/`test`.
-4. **Implementar el dominio y el motor de disponibilidad** (S1–S2) con pruebas desde el primer día.
+1. **Desplegar el backend** en Railway/Render y conectar la base de datos en Neon; configurar
+   secretos en los entornos `test` y `production`.
+2. **Completar seguridad**: 2FA con django-otp y auditoría con django-simple-history; evaluar
+   django-guardian para permisos por objeto.
+3. **Cerrar el curso**: crear `Final-Project/` con documentación en inglés y exportar la
+   propuesta y los Workshops 1 y 2 a PDF.
+4. **Pedir al cliente** los datos faltantes: duraciones de adicionales de uñas y maquillaje,
+   logo vectorial y política de cancelación.
+5. **Iniciar Fase 2**: recordatorios por WhatsApp, cierre de caja, comisiones 55 %/60 % y
+   reportes.
 
 > Este documento debe revisarse al cerrar cada etapa para mantener una sola versión de la verdad.

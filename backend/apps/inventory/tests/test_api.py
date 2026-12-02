@@ -1,12 +1,11 @@
 import pytest
-from rest_framework.test import APIClient
 
 from ..models import Product
 
 
 @pytest.mark.django_db
-def test_create_product():
-    response = APIClient().post(
+def test_create_product(staff_client):
+    response = staff_client.post(
         "/api/v1/products/",
         {"name": "Acetona", "sku": "ACE-01", "cost": 5000, "price": 9000},
         format="json",
@@ -17,10 +16,10 @@ def test_create_product():
 
 
 @pytest.mark.django_db
-def test_create_movement_updates_stock():
+def test_create_movement_updates_stock(staff_client):
     product = Product.objects.create(name="Acetona", sku="ACE-01", stock=10)
 
-    response = APIClient().post(
+    response = staff_client.post(
         "/api/v1/movements/",
         {"product": product.id, "movement_type": "out", "quantity": 4},
         format="json",
@@ -34,10 +33,10 @@ def test_create_movement_updates_stock():
 
 
 @pytest.mark.django_db
-def test_create_movement_insufficient_stock_returns_400():
+def test_create_movement_insufficient_stock_returns_400(staff_client):
     product = Product.objects.create(name="Acetona", sku="ACE-01", stock=2)
 
-    response = APIClient().post(
+    response = staff_client.post(
         "/api/v1/movements/",
         {"product": product.id, "movement_type": "out", "quantity": 5},
         format="json",
@@ -49,21 +48,21 @@ def test_create_movement_insufficient_stock_returns_400():
 
 
 @pytest.mark.django_db
-def test_list_movements_filtered_by_product():
+def test_list_movements_filtered_by_product(staff_client):
     a = Product.objects.create(name="Acetona", sku="ACE-01")
     b = Product.objects.create(name="Tinte", sku="TIN-01")
-    APIClient().post(
+    staff_client.post(
         "/api/v1/movements/",
         {"product": a.id, "movement_type": "in", "quantity": 3},
         format="json",
     )
-    APIClient().post(
+    staff_client.post(
         "/api/v1/movements/",
         {"product": b.id, "movement_type": "in", "quantity": 1},
         format="json",
     )
 
-    response = APIClient().get("/api/v1/movements/", {"product": a.id})
+    response = staff_client.get("/api/v1/movements/", {"product": a.id})
 
     assert response.status_code == 200
     assert len(response.json()) == 1

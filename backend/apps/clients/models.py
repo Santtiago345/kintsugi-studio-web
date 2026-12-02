@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from apps.catalog.models import TimeStampedModel
@@ -13,6 +14,14 @@ class Client(TimeStampedModel):
     email_normalized = models.EmailField(blank=True, db_index=True)
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="client_profile",
+        help_text="Usuario del portal que puede ver este perfil en modo lectura.",
+    )
 
     class Meta:
         verbose_name = "Cliente"

@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.booking.models import Appointment
 from apps.catalog.models import Professional
@@ -8,8 +7,8 @@ from ..models import Client
 
 
 @pytest.mark.django_db
-def test_create_and_list_clients():
-    client = APIClient()
+def test_create_and_list_clients(staff_client):
+    client = staff_client
 
     created = client.post(
         "/api/v1/clients/",
@@ -25,18 +24,18 @@ def test_create_and_list_clients():
 
 
 @pytest.mark.django_db
-def test_client_duplicates_action():
+def test_client_duplicates_action(staff_client):
     a = Client.objects.create(name="Ana", phone="3132065167")
     b = Client.objects.create(name="Ana duplicada", phone="313 206 5167")
 
-    response = APIClient().get(f"/api/v1/clients/{a.id}/duplicates/")
+    response = staff_client.get(f"/api/v1/clients/{a.id}/duplicates/")
 
     assert response.status_code == 200
     assert [item["id"] for item in response.json()] == [b.id]
 
 
 @pytest.mark.django_db
-def test_client_appointments_history():
+def test_client_appointments_history(staff_client):
     client = Client.objects.create(name="Ana")
     professional = Professional.objects.create(name="Marce")
     Appointment.objects.create(
@@ -48,7 +47,7 @@ def test_client_appointments_history():
         end_time="10:40",
     )
 
-    response = APIClient().get(f"/api/v1/clients/{client.id}/appointments/")
+    response = staff_client.get(f"/api/v1/clients/{client.id}/appointments/")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
