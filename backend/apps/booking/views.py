@@ -1,7 +1,12 @@
 import datetime
 
 from django_filters import rest_framework as drf_filters
-from rest_framework import filters, mixins, status, viewsets
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import filters, mixins, serializers, status, viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -32,6 +37,30 @@ class AvailabilityView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("professional", int, required=True),
+            OpenApiParameter("date", str, required=True),
+            OpenApiParameter("duration", int, required=True),
+        ],
+        responses=inline_serializer(
+            name="AvailabilityResponse",
+            fields={
+                "professional": serializers.CharField(),
+                "date": serializers.CharField(),
+                "duration": serializers.IntegerField(),
+                "slots": serializers.ListField(
+                    child=inline_serializer(
+                        name="AvailabilitySlot",
+                        fields={
+                            "start": serializers.CharField(),
+                            "end": serializers.CharField(),
+                        },
+                    )
+                ),
+            },
+        ),
+    )
     def get(self, request):
         params = request.query_params
 

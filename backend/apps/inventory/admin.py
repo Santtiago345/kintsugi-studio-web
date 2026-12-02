@@ -1,4 +1,5 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
 
 from .models import Product, StockMovement
 
@@ -10,7 +11,7 @@ class StockMovementInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(SimpleHistoryAdmin):
     list_display = ("name", "sku", "unit", "cost", "price", "stock", "minimum_stock", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name", "sku")
