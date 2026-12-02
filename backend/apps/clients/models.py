@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 from apps.catalog.models import TimeStampedModel
 from .normalize import normalize_email, normalize_phone
@@ -22,6 +23,8 @@ class Client(TimeStampedModel):
         related_name="client_profile",
         help_text="Usuario del portal que puede ver este perfil en modo lectura.",
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Cliente"

@@ -49,6 +49,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Vínculos `Professional.user` y `Client.user` para que profesionales y clientes accedan a sus
   propios datos.
 - Comandos `setup_roles` y `create_user_with_role`.
+- Documentación OpenAPI con drf-spectacular: `/api/v1/schema/`, Swagger UI en `/api/v1/docs/`
+  y ReDoc en `/api/v1/redoc/`.
+- Auditoría de cambios con django-simple-history (`HistoricalRecords`) en `Client`,
+  `Appointment`, `Product`, `Service` y `Professional`.
+- Autenticación de dos factores (TOTP) con django-otp: el admin usa `OTPAdminSite`.
 
 ### Cambiado
 

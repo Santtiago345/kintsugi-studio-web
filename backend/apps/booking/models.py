@@ -1,4 +1,5 @@
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 from apps.catalog.models import Professional, Service, TimeStampedModel
 
@@ -36,6 +37,8 @@ class Appointment(TimeStampedModel):
         default=AppointmentStatus.PENDING,
     )
     notes = models.TextField(blank=True)
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Cita"

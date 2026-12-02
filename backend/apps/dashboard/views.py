@@ -1,5 +1,11 @@
 import datetime
 
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,6 +23,21 @@ class DailySummaryView(APIView):
 
     permission_classes = [IsStaffRole]
 
+    @extend_schema(
+        parameters=[OpenApiParameter("date", str, required=True)],
+        responses=inline_serializer(
+            name="DailySummaryResponse",
+            fields={
+                "date": serializers.CharField(),
+                "total": serializers.IntegerField(),
+                "by_status": serializers.DictField(child=serializers.IntegerField()),
+                "no_show": serializers.IntegerField(),
+                "occupied_minutes": serializers.IntegerField(),
+                "capacity_minutes": serializers.IntegerField(),
+                "occupancy_rate": serializers.FloatField(),
+            },
+        ),
+    )
     def get(self, request):
         date_raw = request.query_params.get("date")
         if not date_raw:
