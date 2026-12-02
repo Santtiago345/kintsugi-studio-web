@@ -49,6 +49,7 @@ es el [`README.md`](../README.md) de la raíz.
 |---|---|
 | [Decisión de stack](architecture/DECISION-STACK.md) | Alternativas evaluadas, matriz de decisión, decisión final, costos y configuración. |
 | [Ramas, entornos y CI/CD](architecture/GIT-FLOW-CICD.md) | Modelo de ramas `main`/`develop`/`test`, entornos de GitHub y pipeline de CI/CD. |
+| [Despliegue en producción](architecture/DEPLOYMENT.md) | Paso a paso con Render, Neon y Vercel, variables, verificación y rollback. |
 | [Autenticación y roles](architecture/AUTH-ROLES.md) | JWT, roles por grupo, matriz de permisos y puesta en marcha. |
 
 ## Documentos previstos

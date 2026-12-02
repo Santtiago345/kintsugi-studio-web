@@ -5,7 +5,7 @@ Sitio web oficial, reserva de citas y sistema de gestión (**CRM + ERP ligero**)
 
 **Equipo:** Santiago Neuta · David Mateo Ballesteros
 **Cliente:** Kintsugi Studio
-**Estado:** descubrimiento cerrado · alcance y arquitectura definidos · MVP completo (S0–S6) · CI/CD activo · Vercel Analytics habilitado
+**Estado:** descubrimiento cerrado · alcance y arquitectura definidos · MVP completo (S0–S8) · CI/CD activo · despliegue preparado (Render + Neon + Vercel) · Vercel Analytics habilitado
 
 ---
 
@@ -201,9 +201,10 @@ El cliente espera el núcleo operativo en aproximadamente un mes. El roadmap com
 │   ├── architecture/  # Decisiones de stack y arquitectura
 │   ├── design/        # Sistema visual y prototipo
 │   └── assets/        # Capturas y recursos de documentación
-├── backend/           # API Django + DRF (esqueleto: health endpoint y pruebas)
-├── frontend/          # App Next.js + Tailwind (esqueleto); prototipo en frontend/prototype
+├── backend/           # API Django + DRF (catálogo, agenda, CRM, inventario, auth, OpenAPI)
+├── frontend/          # App Next.js + Tailwind; prototipo en frontend/prototype
 ├── docker-compose.yml # Postgres + backend para desarrollo local
+├── render.yaml        # Blueprint del backend en Render
 ├── .env.example       # Variables de entorno de referencia
 └── .github/           # Workflows de CI/CD por rama y entorno
 ```
@@ -226,8 +227,10 @@ Flujo: `feat/* → develop → test → main`. Detalle en
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
+cp .env.example .env                                # DEBUG=True y SECRET_KEY local
 python manage.py migrate
-python manage.py seed_demo                         # catálogo (72 servicios) + demo (clientes, citas, inventario)
+python manage.py bootstrap --if-empty                # roles + catálogo (72 servicios)
+python manage.py seed_demo                          # opcional: clientes, citas e inventario de ejemplo
 python manage.py runserver                          # http://localhost:8000/api/v1/health/
 
 # Frontend
@@ -243,9 +246,16 @@ docker compose up --build
 
 | Componente | Destino | Variable de entorno clave |
 |---|---|---|
-| Frontend (Next.js) | Vercel | `NEXT_PUBLIC_API_URL` (URL del backend) |
-| Backend (Django) | Railway / Render | `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` |
+| Frontend (Next.js) | Vercel | `NEXT_PUBLIC_API_URL` (URL del backend, con `/api/v1`) |
+| Backend (Django) | Render / Railway | `DATABASE_URL`, `SECRET_KEY`, `CORS_ALLOWED_ORIGINS` |
 | Base de datos | Neon / Supabase | `DATABASE_URL` |
+
+El backend incluye `render.yaml` (blueprint), `backend/Dockerfile` con Gunicorn + WhiteNoise,
+migraciones automáticas y `bootstrap --if-empty` para crear roles, cargar los 72 servicios y
+crear el superusuario desde `DJANGO_SUPERUSER_*`.
+
+La guía completa, con comandos, variables, verificación y rollback, está en
+[`docs/architecture/DEPLOYMENT.md`](docs/architecture/DEPLOYMENT.md).
 
 El frontend incluye **Vercel Analytics** (`@vercel/analytics` + `<Analytics />`), ya habilitado
 en el proyecto de Vercel. En Vercel, el directorio raíz del proyecto es `frontend/`
@@ -284,6 +294,7 @@ El índice completo está en [`docs/INDEX.md`](docs/INDEX.md).
 - [Datos operativos de los Excel](docs/operations/DATOS-EXCEL.md) — catálogo de 72 servicios con duraciones, agenda, descansos, comisiones y liquidación.
 - [Plantillas y políticas de WhatsApp](docs/operations/PLANTILLAS-WHATSAPP.md) — textos de reserva y asignación, variables y reglas.
 - [Decisión de stack](docs/architecture/DECISION-STACK.md) — alternativas, matriz y decisión final.
+- [Despliegue en producción](docs/architecture/DEPLOYMENT.md) — Render, Neon, Vercel, variables y verificación.
 - [Autenticación y roles](docs/architecture/AUTH-ROLES.md) — JWT, roles, permisos y comandos.
 
 ### Pendientes del cliente
@@ -348,8 +359,8 @@ and history), client (own data in read-only mode).
 Django Admin/Unfold, with Redis/Huey for background jobs, S3-compatible storage, Google
 Calendar, WhatsApp Cloud API, and a payment gateway adapter.
 
-**Status:** discovery closed; scope and architecture defined; **MVP complete (S0–S6)**; CI/CD
-active; Vercel Analytics enabled.
+**Status:** discovery closed; scope and architecture defined; **MVP complete (S0–S8)**; CI/CD
+active; deployment prepared (Render + Neon + Vercel); Vercel Analytics enabled.
 
 ### Repository layout
 
@@ -367,9 +378,10 @@ active; Vercel Analytics enabled.
 │   ├── architecture/  # Stack and architecture decisions
 │   ├── design/        # Visual system, screens, and prototype
 │   └── assets/        # Documentation screenshots and resources
-├── backend/           # Django + DRF API (skeleton: health endpoint and tests)
-├── frontend/          # Next.js + Tailwind app (skeleton); prototype in frontend/prototype
+├── backend/           # Django + DRF API (catalog, booking, CRM, inventory, auth, OpenAPI)
+├── frontend/          # Next.js + Tailwind app; prototype in frontend/prototype
 ├── docker-compose.yml # Postgres + backend for local development
+├── render.yaml        # Render backend blueprint
 ├── .env.example       # Reference environment variables
 └── .github/           # CI/CD workflows per branch and environment
 ```
