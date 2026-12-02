@@ -41,6 +41,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   inventario).
 - Vercel Analytics en el frontend (`@vercel/analytics` + `<Analytics />` + `vercel.json`).
 - Backend del CI con servicio PostgreSQL para ejecutar la prueba de concurrencia.
+- App `accounts`: autenticación JWT con SimpleJWT (`/api/v1/auth/token/`, `/refresh/`,
+  `/me/`, `/logout/`) y roles por grupos de Django (`Operario`, `Administrador`,
+  `Profesional`, `Cliente`).
+- Permisos por rol: catálogo y reserva pública; citas, clientes, inventario y tablero
+  autenticados y filtrados por rol.
+- Vínculos `Professional.user` y `Client.user` para que profesionales y clientes accedan a sus
+  propios datos.
+- Comandos `setup_roles` y `create_user_with_role`.
 
 ### Cambiado
 

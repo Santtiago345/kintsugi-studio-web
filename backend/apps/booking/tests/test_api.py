@@ -88,8 +88,8 @@ def test_create_appointment_conflict(professional, service):
 
 
 @pytest.mark.django_db
-def test_retrieve_appointment(professional, service):
-    client = APIClient()
+def test_retrieve_appointment(professional, service, staff_client):
+    client = staff_client
     payload = {
         "professional": professional.id,
         "services": [service.id],
@@ -106,8 +106,8 @@ def test_retrieve_appointment(professional, service):
 
 
 @pytest.mark.django_db
-def test_update_appointment_status(professional, service):
-    client = APIClient()
+def test_update_appointment_status(professional, service, staff_client):
+    client = staff_client
     payload = {
         "professional": professional.id,
         "services": [service.id],
@@ -129,8 +129,8 @@ def test_update_appointment_status(professional, service):
 
 
 @pytest.mark.django_db
-def test_list_appointments_filtered_by_date(professional, service):
-    client = APIClient()
+def test_list_appointments_filtered_by_date(professional, service, staff_client):
+    client = staff_client
     payload = {
         "professional": professional.id,
         "services": [service.id],

@@ -251,6 +251,26 @@ El frontend incluye **Vercel Analytics** (`@vercel/analytics` + `<Analytics />`)
 en el proyecto de Vercel. En Vercel, el directorio raíz del proyecto es `frontend/`
 (`frontend/vercel.json` fija `framework: nextjs`).
 
+#### Autenticación y roles
+
+JWT (SimpleJWT) + roles por grupos de Django: **Operario**, **Administrador**, **Profesional**
+y **Cliente**.
+
+```bash
+python manage.py setup_roles
+python manage.py create_user_with_role admin \
+  --password "CambiaEstaClave123!" --role Operario
+```
+
+- `POST /api/v1/auth/token/` → access + refresh.
+- `POST /api/v1/auth/token/refresh/` → nuevo access.
+- `GET /api/v1/auth/me/` → rol y perfiles vinculados.
+- `POST /api/v1/auth/logout/` → invalida el refresh.
+
+El catálogo, la disponibilidad y la creación de citas siguen siendo públicos. Citas, clientes,
+inventario y tablero exigen autenticación y se filtran por rol. Detalle y matriz de permisos en
+[`docs/architecture/AUTH-ROLES.md`](docs/architecture/AUTH-ROLES.md).
+
 ### Documentación
 
 El índice completo está en [`docs/INDEX.md`](docs/INDEX.md).
@@ -264,6 +284,7 @@ El índice completo está en [`docs/INDEX.md`](docs/INDEX.md).
 - [Datos operativos de los Excel](docs/operations/DATOS-EXCEL.md) — catálogo de 72 servicios con duraciones, agenda, descansos, comisiones y liquidación.
 - [Plantillas y políticas de WhatsApp](docs/operations/PLANTILLAS-WHATSAPP.md) — textos de reserva y asignación, variables y reglas.
 - [Decisión de stack](docs/architecture/DECISION-STACK.md) — alternativas, matriz y decisión final.
+- [Autenticación y roles](docs/architecture/AUTH-ROLES.md) — JWT, roles, permisos y comandos.
 
 ### Pendientes del cliente
 

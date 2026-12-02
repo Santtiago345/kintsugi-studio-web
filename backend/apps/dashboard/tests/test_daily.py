@@ -1,12 +1,11 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.booking.models import Appointment
 from apps.catalog.models import Professional, Schedule
 
 
 @pytest.mark.django_db
-def test_daily_summary_counts_and_occupancy():
+def test_daily_summary_counts_and_occupancy(staff_client):
     professional = Professional.objects.create(name="Marce")
     Schedule.objects.create(
         professional=professional,
@@ -40,7 +39,7 @@ def test_daily_summary_counts_and_occupancy():
         status="cancelled",
     )
 
-    response = APIClient().get("/api/v1/dashboard/daily/", {"date": "2026-11-30"})
+    response = staff_client.get("/api/v1/dashboard/daily/", {"date": "2026-11-30"})
 
     assert response.status_code == 200
     data = response.json()
@@ -55,15 +54,15 @@ def test_daily_summary_counts_and_occupancy():
 
 
 @pytest.mark.django_db
-def test_daily_summary_requires_date():
-    response = APIClient().get("/api/v1/dashboard/daily/")
+def test_daily_summary_requires_date(staff_client):
+    response = staff_client.get("/api/v1/dashboard/daily/")
 
     assert response.status_code == 400
 
 
 @pytest.mark.django_db
-def test_daily_summary_empty_day():
-    response = APIClient().get("/api/v1/dashboard/daily/", {"date": "2026-12-01"})
+def test_daily_summary_empty_day(staff_client):
+    response = staff_client.get("/api/v1/dashboard/daily/", {"date": "2026-12-01"})
 
     assert response.status_code == 200
     data = response.json()
