@@ -16,8 +16,24 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     environment: test
+    env:
+      API_URL: ${{ secrets.TEST_API_URL }}
     steps:
-      - name: Deploy to test environment
+      - name: Wait for the test API health check
+        if: ${{ env.API_URL != '' }}
         run: |
-          echo "TODO: deploy backend (Railway/Render) and frontend (Vercel) to the 'test' environment."
-          echo "Wire secrets (DATABASE_URL, VERCEL_TOKEN, RAILWAY_TOKEN) as environment secrets."
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$API_URL/api/v1/health/"; then
+              echo "Test API is healthy."
+              exit 0
+            fi
+            echo "Attempt $attempt/30: API not ready yet, waiting 10s..."
+            sleep 10
+          done
+          echo "Test API did not become healthy in time."
+          exit 1
+
+      - name: Deployment notes
+        run: |
+          echo "Render deploys the backend and Vercel deploys the frontend from test."
+          echo "Set the TEST_API_URL environment secret to enable the health check."
