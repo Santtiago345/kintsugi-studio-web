@@ -1,0 +1,19 @@
+/* Kintsugi Studio — tokens de marca (Manual de Identidad Visual v1.0) */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap');
+
+:root{
+  --negro:#080808;      /* base principal */
+  --oro:#C9A04A;        /* acento: líneas, detalles, títulos */
+  --champagne:#F4E2B5;  /* fondos cálidos */
+  --perla:#FFFFFF;      /* contraste sobre oscuro */
+  --grafito:#292526;    /* fondos secundarios */
+
+  --font-main:'Montserrat',system-ui,sans-serif;
+  --font-editorial:'Cormorant Garamond',Georgia,serif;
+  --font-accent:'Great Vibes',cursive; /* solo palabras o frases cortas */
+}
+body{background:var(--negro);color:var(--perla);font:400 1rem/1.6 var(--font-main)}
+h1,h2,h3{font-family:var(--font-editorial);font-weight:600;color:var(--oro)}
+h4,.subtitulo{font-family:var(--font-main);font-weight:500}
+.btn{font:600 .95rem var(--font-main);background:var(--oro);color:var(--negro);border:0;padding:.85rem 1.8rem;border-radius:999px}
+.acento{font-family:var(--font-accent);color:var(--champagne)}
