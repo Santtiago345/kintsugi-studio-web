@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireStaff } from "@/lib/admin-session";
 import { getClients } from "@/lib/server-api";
 
@@ -33,12 +35,20 @@ export default async function ClientesPage() {
                 <th className="px-4 py-3 font-semibold">Correo</th>
                 <th className="px-4 py-3 font-semibold">Documento</th>
                 <th className="px-4 py-3 font-semibold">Estado</th>
+                <th className="px-4 py-3 text-right font-semibold">Ficha</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
               {clients.map((client) => (
                 <tr key={client.id}>
-                  <td className="px-4 py-3 font-medium text-pearl">{client.name}</td>
+                  <td className="px-4 py-3 font-medium text-pearl">
+                    <Link
+                      href={`/admin/clientes/${client.id}`}
+                      className="hover:text-champagne"
+                    >
+                      {client.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3 text-muted">{client.phone || "—"}</td>
                   <td className="px-4 py-3 text-muted">{client.email || "—"}</td>
                   <td className="px-4 py-3 text-muted">{client.document || "—"}</td>
@@ -52,6 +62,14 @@ export default async function ClientesPage() {
                     >
                       {client.is_active ? "Activa" : "Inactiva"}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/admin/clientes/${client.id}`}
+                      className="text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne hover:text-pearl"
+                    >
+                      Ver ficha →
+                    </Link>
                   </td>
                 </tr>
               ))}

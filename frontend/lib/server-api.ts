@@ -241,6 +241,28 @@ export async function getClients(access: string): Promise<Client[]> {
   return djangoFetch<Client[]>("/clients/", access);
 }
 
+export async function getClient(access: string, id: number): Promise<Client> {
+  return djangoFetch<Client>(`/clients/${id}/`, access);
+}
+
+export async function getClientAppointments(
+  access: string,
+  id: number,
+): Promise<Appointment[]> {
+  return djangoFetch<Appointment[]>(`/clients/${id}/appointments/`, access);
+}
+
+export async function updateClient(
+  access: string,
+  id: number,
+  data: Partial<Omit<Client, "id">>,
+): Promise<Client> {
+  return djangoFetch<Client>(`/clients/${id}/`, access, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function getProducts(access: string): Promise<Product[]> {
   return djangoFetch<Product[]>("/products/", access);
 }
