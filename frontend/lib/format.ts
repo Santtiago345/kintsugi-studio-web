@@ -43,6 +43,15 @@ export function formatTime(value: string): string {
   return `${hour12}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
 
+export function formatTimeFromIso(iso: string): string {
+  const date = new Date(iso);
+  return new Intl.DateTimeFormat("es-CO", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
 export const STATUS_STYLES: Record<string, string> = {
   pending: "border-gold/40 bg-gold/10 text-champagne",
   confirmed: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",

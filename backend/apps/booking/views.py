@@ -1,5 +1,6 @@
 import datetime
 
+from django.utils import timezone
 from django_filters import rest_framework as drf_filters
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -7,20 +8,31 @@ from drf_spectacular.utils import (
     inline_serializer,
 )
 from rest_framework import filters, mixins, serializers, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.roles import is_client, is_professional, is_staff_role
-from apps.catalog.models import Professional
+from apps.catalog.models import Professional, Schedule
 
-from .models import Appointment
+from .models import Appointment, AppointmentStatus
 from .serializers import (
     AppointmentCreateSerializer,
     AppointmentSerializer,
     AppointmentUpdateSerializer,
 )
 from .services import BookingError, OverlapError, available_slots, create_appointment
+
+
+def _minutes(value):
+    return value.hour * 60 + value.minute
+
+
+def _appointment_start(appointment):
+    return timezone.make_aware(
+        datetime.datetime.combine(appointment.date, appointment.start_time)
+    )
 
 
 class AppointmentFilter(drf_filters.FilterSet):
@@ -211,3 +223,102 @@ class AppointmentViewSet(
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(AppointmentSerializer(instance).data)
+
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        """Cancela una cita futura. El queryset ya limita el acceso por rol."""
+        appointment = self.get_object()
+
+        if appointment.status in (
+            AppointmentStatus.CANCELLED,
+            AppointmentStatus.COMPLETED,
+        ):
+            return Response(
+                {"detail": "Esta cita ya no se puede cancelar."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if _appointment_start(appointment) <= timezone.now():
+            return Response(
+                {"detail": "Solo puedes cancelar citas futuras."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        appointment.status = AppointmentStatus.CANCELLED
+        appointment.save(update_fields=["status", "updated_at"])
+        return Response(AppointmentSerializer(appointment).data)
+
+    @action(detail=True, methods=["post"])
+    def reschedule(self, request, pk=None):
+        """Mueve una cita futura validando horario, disponibilidad y solapes."""
+        appointment = self.get_object()
+
+        if appointment.status in (
+            AppointmentStatus.CANCELLED,
+            AppointmentStatus.COMPLETED,
+        ):
+            return Response(
+                {"detail": "Esta cita ya no se puede reprogramar."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        date_raw = request.data.get("date")
+        start_raw = request.data.get("start_time")
+        try:
+            day = datetime.date.fromisoformat(str(date_raw))
+            start = datetime.time.fromisoformat(str(start_raw))
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Envia 'date' (YYYY-MM-DD) y 'start_time' (HH:MM)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        duration = _minutes(appointment.end_time) - _minutes(appointment.start_time)
+        if duration <= 0:
+            return Response(
+                {"detail": "La cita no tiene una duración válida."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        new_start = timezone.make_aware(datetime.datetime.combine(day, start))
+        if new_start <= timezone.now():
+            return Response(
+                {"detail": "La nueva fecha debe ser futura."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        new_end = new_start + datetime.timedelta(minutes=duration)
+        end_time = new_end.time()
+
+        in_schedule = Schedule.objects.filter(
+            professional=appointment.professional,
+            weekday=day.weekday(),
+            start_time__lte=start,
+            end_time__gte=end_time,
+        ).exists()
+        if not in_schedule:
+            return Response(
+                {"detail": "La nueva hora está fuera del horario del profesional."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        conflict = (
+            Appointment.objects.filter(
+                professional=appointment.professional,
+                date=day,
+                start_time__lt=end_time,
+                end_time__gt=start,
+            )
+            .exclude(pk=appointment.pk)
+            .exclude(status=AppointmentStatus.CANCELLED)
+            .exists()
+        )
+        if conflict:
+            return Response(
+                {"detail": "Ese horario ya está ocupado. Elige otro."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        appointment.date = day
+        appointment.start_time = start
+        appointment.end_time = end_time
+        appointment.save(update_fields=["date", "start_time", "end_time", "updated_at"])
+        return Response(AppointmentSerializer(appointment).data)
