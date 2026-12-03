@@ -30,7 +30,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-7 md:flex">
+        <nav className="ml-auto hidden items-center gap-7 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -42,7 +42,7 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-5 md:ml-0">
+        <div className="ml-auto flex items-center gap-5 lg:ml-0">
           <Link
             href="/login"
             className="hidden text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-pearl md:inline"
