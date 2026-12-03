@@ -1,0 +1,261 @@
+import Link from "next/link";
+
+import { requireStaff } from "@/lib/admin-session";
+import {
+  formatCOP,
+  formatLongDate,
+  formatTime,
+  formatTimeFromIso,
+  todayInBogota,
+} from "@/lib/format";
+import {
+  getAppointments,
+  getCashSummary,
+  getPayments,
+  type Appointment,
+} from "@/lib/server-api";
+
+import { registerPaymentAction } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+const METHOD_LABELS: Record<string, string> = {
+  cash: "Efectivo",
+  card: "Tarjeta",
+  transfer: "Transferencia",
+  nequi: "Nequi",
+  daviplata: "Daviplata",
+};
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+interface CajaPageProps {
+  searchParams: Promise<{ date?: string | string[] }>;
+}
+
+function appointmentTotal(appointment: Appointment): number {
+  return appointment.items.reduce((sum, item) => sum + item.price, 0);
+}
+
+export default async function CajaPage({ searchParams }: CajaPageProps) {
+  const { access } = await requireStaff();
+
+  const today = todayInBogota();
+  const params = await searchParams;
+  const rawDate = typeof params.date === "string" ? params.date : undefined;
+  const date = rawDate && ISO_DATE.test(rawDate) ? rawDate : today;
+
+  const [summary, payments, appointments] = await Promise.all([
+    getCashSummary(access, date),
+    getPayments(access, { date }),
+    getAppointments(access, { date }),
+  ]);
+
+  const otherTotal =
+    (summary.by_method.transfer ?? 0) +
+    (summary.by_method.nequi ?? 0) +
+    (summary.by_method.daviplata ?? 0);
+
+  const cards = [
+    { label: "Total cobrado", value: formatCOP(summary.total), hint: `${summary.count} pagos` },
+    { label: "Efectivo", value: formatCOP(summary.by_method.cash ?? 0), hint: "Caja física" },
+    { label: "Tarjeta", value: formatCOP(summary.by_method.card ?? 0), hint: "Datafono" },
+    { label: "Otros medios", value: formatCOP(otherTotal), hint: "Transferencia, Nequi, Daviplata" },
+  ];
+
+  const billable = appointments.filter(
+    (appointment) => appointment.status !== "cancelled",
+  );
+
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
+            Caja
+          </p>
+          <h1 className="mt-2 font-display text-4xl font-semibold">Movimientos del día</h1>
+          <p className="mt-1 text-sm">{formatLongDate(date)}</p>
+        </div>
+
+        <form method="get" className="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            name="date"
+            defaultValue={date}
+            className="rounded-full border border-white/15 bg-graphite/40 px-4 py-2 text-xs text-pearl outline-none [color-scheme:dark] focus:border-gold/60"
+          />
+          <button
+            type="submit"
+            className="rounded-full border border-gold/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-champagne hover:bg-gold/10"
+          >
+            Ver día
+          </button>
+          <Link
+            href="/admin/caja"
+            className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted hover:text-pearl"
+          >
+            Hoy
+          </Link>
+        </form>
+      </header>
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => (
+          <article
+            key={card.label}
+            className="rounded-lg border border-white/10 bg-graphite/30 p-5"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+              {card.label}
+            </p>
+            <p className="mt-3 font-display text-3xl font-semibold text-champagne">
+              {card.value}
+            </p>
+            <p className="mt-1 text-[11px] text-muted">{card.hint}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <form
+          action={registerPaymentAction}
+          className="space-y-4 rounded-lg border border-white/10 bg-graphite/20 p-6"
+        >
+          <h2 className="font-display text-2xl font-semibold">Registrar pago</h2>
+
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Monto (COP)
+            </span>
+            <input
+              name="amount"
+              type="number"
+              min={1}
+              step={1}
+              required
+              placeholder="45000"
+              className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Método
+            </span>
+            <select
+              name="method"
+              defaultValue="cash"
+              className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+            >
+              {Object.entries(METHOD_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Cita (opcional)
+            </span>
+            <select
+              name="appointment"
+              defaultValue=""
+              className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+            >
+              <option value="">Sin cita asociada</option>
+              {billable.map((appointment) => (
+                <option key={appointment.id} value={appointment.id}>
+                  {formatTime(appointment.start_time)} · {appointment.client_name} ·{" "}
+                  {formatCOP(appointmentTotal(appointment))}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Notas
+            </span>
+            <textarea
+              name="notes"
+              rows={3}
+              className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+            />
+          </label>
+
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <input
+              type="checkbox"
+              name="mark_completed"
+              className="h-4 w-4 accent-[#C9A04A]"
+            />
+            Marcar la cita como completada
+          </label>
+
+          <button
+            type="submit"
+            className="w-full rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink"
+          >
+            Registrar pago
+          </button>
+        </form>
+
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="font-display text-2xl font-semibold">Pagos registrados</h2>
+            <span className="text-[11px] uppercase tracking-[0.12em] text-muted">
+              {payments.length} {payments.length === 1 ? "pago" : "pagos"}
+            </span>
+          </div>
+
+          {payments.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-white/15 px-5 py-10 text-center text-sm text-muted">
+              No hay pagos registrados para esta fecha.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-white/10">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead className="bg-white/5 text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Hora</th>
+                    <th className="px-4 py-3 font-semibold">Clienta</th>
+                    <th className="px-4 py-3 font-semibold">Método</th>
+                    <th className="px-4 py-3 font-semibold">Cita</th>
+                    <th className="px-4 py-3 text-right font-semibold">Monto</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {payments.map((payment) => (
+                    <tr key={payment.id} className="align-top">
+                      <td className="whitespace-nowrap px-4 py-3 text-champagne">
+                        {formatTimeFromIso(payment.paid_at)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-pearl">{payment.client_name}</span>
+                        {payment.notes && (
+                          <span className="mt-1 block max-w-[220px] truncate text-[11px] italic text-muted">
+                            {payment.notes}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted">{payment.method_label}</td>
+                      <td className="px-4 py-3 text-muted">
+                        {payment.appointment_label || "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right text-champagne">
+                        {formatCOP(payment.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </section>
+    </div>
+  );
+}

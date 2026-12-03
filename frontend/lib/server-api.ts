@@ -70,6 +70,38 @@ export interface Client {
   is_active: boolean;
 }
 
+export interface Payment {
+  id: number;
+  appointment: number | null;
+  appointment_label: string;
+  client: number | null;
+  client_name: string;
+  amount: number;
+  method: string;
+  method_label: string;
+  notes: string;
+  paid_at: string;
+  created_by: number | null;
+  created_by_name: string | null;
+}
+
+export interface DailyCashSummary {
+  date: string;
+  total: number;
+  count: number;
+  by_method: Record<string, number>;
+  by_method_count: Record<string, number>;
+}
+
+export interface PaymentPayload {
+  amount: number;
+  method: string;
+  appointment?: number | null;
+  client?: number | null;
+  notes?: string;
+  mark_completed?: boolean;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -265,4 +297,32 @@ export async function updateClient(
 
 export async function getProducts(access: string): Promise<Product[]> {
   return djangoFetch<Product[]>("/products/", access);
+}
+
+export async function getPayments(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Payment[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Payment[]>(`/payments/${query ? `?${query}` : ""}`, access);
+}
+
+export async function getCashSummary(
+  access: string,
+  date: string,
+): Promise<DailyCashSummary> {
+  return djangoFetch<DailyCashSummary>(
+    `/payments/daily/?date=${encodeURIComponent(date)}`,
+    access,
+  );
+}
+
+export async function createPayment(
+  access: string,
+  payload: PaymentPayload,
+): Promise<Payment> {
+  return djangoFetch<Payment>("/payments/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
