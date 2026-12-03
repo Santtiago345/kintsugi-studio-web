@@ -1,0 +1,14 @@
+KINTSUGI STUDIO — KIT DE MARCA PARA WEB
+
+svg/      Logo vectorizado (principal, fondo negro, blanco, negro, oro plano) e isotipo.
+png/      Exportaciones transparentes del logo (2048/1024/512/256) e isotipo (1024/512/256/128).
+favicon/  favicon.ico (16-256 px), favicon.svg, PNG 16/32/48, apple-touch-icon, Android 192/512, maskable, site.webmanifest.
+social/   Imagen Open Graph 1200x630 (JPG/PNG).
+web/      brand.css (colores y tipografías del manual) y head-snippet.html.
+
+NOTAS
+- El logo vectorizado se obtuvo trazando el JPG entregado (aro dibujado como círculo con degradado; caligrafía, grietas y STUDIO trazados). Es una vectorización fiel, no el archivo maestro original: para producción/impresión conviene pedirle al diseñador el SVG/PDF/EPS original.
+- El isotipo (aro + K) es una propuesta nueva: la K proviene de Great Vibes y debe validarse antes de uso comercial (así lo indica el manual).
+- El favicon usa el isotipo con trazo reforzado, porque el logo completo no se lee a 16-32 px (el manual lo recomienda).
+- Falta la versión horizontal del logo: el manual pide producirla desde el vector aprobado.
+- Fuentes: Montserrat, Cormorant Garamond y Great Vibes (Google Fonts, licencia OFL).
