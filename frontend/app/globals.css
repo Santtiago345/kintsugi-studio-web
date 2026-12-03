@@ -31,3 +31,36 @@ body {
     radial-gradient(ellipse at 72% 30%, rgba(201, 160, 74, 0.16), transparent 48%),
     radial-gradient(ellipse at 12% 88%, rgba(244, 226, 181, 0.07), transparent 42%);
 }
+
+/*
+ * Revelado al hacer scroll. Solo se animan opacidad y transform para no
+ * reflowear; los elementos permanecen en el flujo normal.
+ */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* En móvil el desplazamiento y la duración son más cortos. */
+@media (max-width: 640px) {
+  [data-reveal] {
+    transform: translate3d(0, 16px, 0);
+    transition-duration: 500ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
