@@ -1,32 +1,42 @@
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  Great_Vibes,
-  Montserrat,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const montserrat = localFont({
+  src: "./fonts/montserrat-var.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-montserrat",
   display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+const cormorant = localFont({
+  src: [
+    {
+      path: "./fonts/cormorant-garamond-var.woff2",
+      weight: "300 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorant-garamond-italic-var.woff2",
+      weight: "300 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-cormorant",
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const greatVibes = Great_Vibes({
+const greatVibes = localFont({
+  src: "./fonts/great-vibes-400.woff2",
   weight: "400",
-  subsets: ["latin"],
+  style: "normal",
   variable: "--font-great-vibes",
   display: "swap",
+  fallback: ["cursive"],
 });
 
 const siteUrl =
