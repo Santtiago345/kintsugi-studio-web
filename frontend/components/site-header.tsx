@@ -42,12 +42,20 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <Link
-          href="/reservar"
-          className="hidden rounded-full bg-gold px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink transition-transform hover:-translate-y-0.5 md:inline-flex"
-        >
-          Reservar
-        </Link>
+        <div className="ml-auto flex items-center gap-5 md:ml-0">
+          <Link
+            href="/login"
+            className="hidden text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-pearl md:inline"
+          >
+            Ingresar
+          </Link>
+          <Link
+            href="/reservar"
+            className="hidden rounded-full bg-gold px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink transition-transform hover:-translate-y-0.5 md:inline-flex"
+          >
+            Reservar
+          </Link>
+        </div>
       </div>
     </header>
   );

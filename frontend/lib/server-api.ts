@@ -1,0 +1,246 @@
+import { cookies, headers } from "next/headers";
+
+import type { AuthUser } from "./auth";
+import {
+  ACCESS_COOKIE,
+  ACCESS_MAX_AGE,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE,
+  cookieOptions,
+} from "./cookies";
+
+export {
+  ACCESS_COOKIE,
+  ACCESS_MAX_AGE,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE,
+  cookieOptions,
+};
+
+const API_URL =
+  process.env.API_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:8000/api/v1";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export interface TokenPair {
+  access: string;
+  refresh: string;
+}
+
+export interface AppointmentItem {
+  id: number;
+  service: { id: number; name: string };
+  price: number;
+  duration_min: number | null;
+}
+
+export interface Appointment {
+  id: number;
+  professional: string;
+  client: number | null;
+  client_name: string;
+  client_phone: string;
+  client_email: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+  status_label: string;
+  notes: string;
+  items: AppointmentItem[];
+}
+
+export interface Client {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  document: string;
+  notes: string;
+  is_active: boolean;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  sku: string;
+  unit: string;
+  cost: number;
+  price: number;
+  stock: number;
+  minimum_stock: number;
+  notes: string;
+  is_active: boolean;
+}
+
+export interface DailySummary {
+  date: string;
+  total: number;
+  by_status: Record<string, number>;
+  no_show: number;
+  occupied_minutes: number;
+  capacity_minutes: number;
+  occupancy_rate: number;
+}
+
+export async function djangoFetch<T>(
+  path: string,
+  token: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(init.headers ?? {}),
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new ApiError(response.status, detail || `Request failed: ${response.status}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export async function loginRequest(
+  username: string,
+  password: string,
+): Promise<TokenPair> {
+  const response = await fetch(`${API_URL}/auth/token/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ username, password }),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "Usuario o contraseña incorrectos.");
+  }
+
+  return response.json() as Promise<TokenPair>;
+}
+
+export async function logoutRequest(access: string, refresh: string): Promise<void> {
+  try {
+    await fetch(`${API_URL}/auth/logout/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${access}`,
+      },
+      body: JSON.stringify({ refresh }),
+      cache: "no-store",
+    });
+  } catch {
+    // Cierre de sesión best-effort: las cookies se borran igualmente.
+  }
+}
+
+export async function getMe(access: string): Promise<AuthUser> {
+  return djangoFetch<AuthUser>("/auth/me/", access);
+}
+
+export async function refreshAccess(refresh: string): Promise<TokenPair> {
+  const response = await fetch(`${API_URL}/auth/token/refresh/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ refresh }),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "No se pudo refrescar la sesión.");
+  }
+
+  const data = (await response.json()) as { access: string; refresh?: string };
+  return { access: data.access, refresh: data.refresh ?? refresh };
+}
+
+export async function getAccessToken(): Promise<string | null> {
+  // El middleware deja aquí el token vigente (incluido el renovado).
+  const headerStore = await headers();
+  const fromMiddleware = headerStore.get("x-kintsugi-access");
+  if (fromMiddleware) {
+    return fromMiddleware;
+  }
+
+  const store = await cookies();
+  return store.get(ACCESS_COOKIE)?.value ?? null;
+}
+
+export async function getRefreshToken(): Promise<string | null> {
+  const store = await cookies();
+  return store.get(REFRESH_COOKIE)?.value ?? null;
+}
+
+export async function currentUser(): Promise<AuthUser | null> {
+  const access = await getAccessToken();
+  if (!access) {
+    return null;
+  }
+
+  try {
+    return await getMe(access);
+  } catch {
+    return null;
+  }
+}
+
+export async function getDailySummary(
+  access: string,
+  date: string,
+): Promise<DailySummary> {
+  return djangoFetch<DailySummary>(
+    `/dashboard/daily/?date=${encodeURIComponent(date)}`,
+    access,
+  );
+}
+
+export async function getAppointments(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Appointment[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Appointment[]>(
+    `/appointments/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function updateAppointmentStatus(
+  access: string,
+  id: number,
+  status: string,
+): Promise<Appointment> {
+  return djangoFetch<Appointment>(`/appointments/${id}/`, access, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function getClients(access: string): Promise<Client[]> {
+  return djangoFetch<Client[]>("/clients/", access);
+}
+
+export async function getProducts(access: string): Promise<Product[]> {
+  return djangoFetch<Product[]>("/products/", access);
+}
