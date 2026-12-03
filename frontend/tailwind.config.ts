@@ -17,8 +17,9 @@ const config: Config = {
         muted: "#A99F95",
       },
       fontFamily: {
-        display: ["Cormorant Garamond", "Georgia", "serif"],
-        sans: ["Montserrat", "system-ui", "sans-serif"],
+        sans: ["var(--font-montserrat)", "system-ui", "sans-serif"],
+        display: ["var(--font-cormorant)", "Georgia", "serif"],
+        accent: ["var(--font-great-vibes)", "cursive"],
       },
     },
   },
