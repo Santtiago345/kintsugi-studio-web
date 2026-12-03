@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import SiteFooter from "@/components/site-footer";
+import SiteHeader from "@/components/site-header";
 import {
   createAppointment,
   getAvailability,
@@ -147,7 +149,9 @@ export default function ReservarPage() {
 
   if (appointment) {
     return (
-      <main className="min-h-screen bg-ink px-8 py-16 text-pearl">
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-ink px-6 py-16 text-pearl">
         <div className="mx-auto max-w-xl rounded-lg border border-white/10 p-8 text-center">
           <p className="text-[11px] uppercase tracking-[0.3em] text-gold">Reserva enviada</p>
           <h1 className="mt-4 font-display text-4xl">¡Gracias, {appointment.client_name}!</h1>
@@ -179,23 +183,29 @@ export default function ReservarPage() {
             Volver al inicio
           </Link>
         </div>
-      </main>
+        </main>
+        <SiteFooter />
+      </>
     );
   }
 
   return (
-    <main className="min-h-screen bg-ink text-pearl">
-      <header className="border-b border-white/10 px-8 py-8">
-        <Link href="/" className="text-xs uppercase tracking-[0.2em] text-gold">
-          ← Kintsugi Studio
-        </Link>
-        <h1 className="mt-4 font-display text-5xl font-medium">Reservar mi cita</h1>
-        <p className="mt-2 text-sm text-muted">
-          Paso {step} de 4 · servicio → profesional → fecha y hora → tus datos.
-        </p>
-      </header>
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-ink text-pearl">
+        <section className="border-b border-white/10 px-6 py-12">
+          <div className="mx-auto max-w-3xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
+              Reserva
+            </p>
+            <h1 className="mt-3 font-display text-5xl font-semibold">Reservar mi cita</h1>
+            <p className="mt-3 text-sm text-muted">
+              Paso {step} de 4 · servicio → profesional → fecha y hora → tus datos.
+            </p>
+          </div>
+        </section>
 
-      <div className="mx-auto max-w-3xl px-8 py-10">
+        <div className="mx-auto max-w-3xl px-6 py-10">
         {error && (
           <p className="mb-6 rounded-lg border border-red-900/50 bg-red-950/30 px-4 py-3 text-sm text-red-200">
             {error}
@@ -430,7 +440,9 @@ export default function ReservarPage() {
             </div>
           </section>
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
