@@ -47,6 +47,8 @@ export interface AppointmentItem {
 export interface Appointment {
   id: number;
   professional: string;
+  professional_id: number;
+  duration_min: number;
   client: number | null;
   client_name: string;
   client_phone: string;
@@ -266,6 +268,27 @@ export async function updateAppointmentStatus(
   return djangoFetch<Appointment>(`/appointments/${id}/`, access, {
     method: "PATCH",
     body: JSON.stringify({ status }),
+  });
+}
+
+export async function cancelAppointment(
+  access: string,
+  id: number,
+): Promise<Appointment> {
+  return djangoFetch<Appointment>(`/appointments/${id}/cancel/`, access, {
+    method: "POST",
+  });
+}
+
+export async function rescheduleAppointment(
+  access: string,
+  id: number,
+  date: string,
+  startTime: string,
+): Promise<Appointment> {
+  return djangoFetch<Appointment>(`/appointments/${id}/reschedule/`, access, {
+    method: "POST",
+    body: JSON.stringify({ date, start_time: startTime }),
   });
 }
 
