@@ -59,12 +59,13 @@ jobs:
             "$api/connection_uri?branch_id=${branch_id}&database_name=kintsugi_test&role_name=neondb_owner" \
             | jq -r '.uri')
 
-          case "$uri" in
-            *"/neondb"*|*"/production"*)
-              echo "La URI resuelta apunta a producción. Abortando."
-              exit 1
-              ;;
-          esac
+          # El usuario es "neondb_owner", así que no basta con buscar "neondb"
+          # dentro de la URI: se compara la base exacta del path.
+          db_path=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).path)' "$uri")
+          if [ "$db_path" != "/kintsugi_test" ]; then
+            echo "La URI resuelta apunta a '$db_path', no a kintsugi_test. Abortando."
+            exit 1
+          fi
 
           echo "::add-mask::$uri"
           echo "database_url=$uri" >> "$GITHUB_OUTPUT"
