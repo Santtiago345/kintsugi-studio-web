@@ -76,6 +76,9 @@ export default function RootLayout({
       className={`${montserrat.variable} ${cormorant.variable} ${greatVibes.variable}`}
     >
       <body className="bg-ink font-sans text-pearl antialiased">
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {children}
         <Analytics />
       </body>
