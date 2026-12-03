@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import ScrollReveal from "@/components/scroll-reveal";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 
@@ -82,25 +83,37 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
+      <ScrollReveal />
 
       <main>
         {/* Hero */}
         <section className="gold-glow relative overflow-hidden border-b border-white/10">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-[1.1fr_0.9fr] md:py-32">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold">
+              <p
+                data-reveal
+                className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold"
+              >
                 Bogotá · Belleza y transformación
               </p>
               <h1 className="mt-6 font-display text-5xl font-semibold leading-[0.95] text-pearl md:text-7xl">
                 La belleza{" "}
                 <em className="italic text-champagne">de renacer.</em>
               </h1>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
+              <p
+                data-reveal
+                style={{ transitionDelay: "90ms" }}
+                className="mt-6 max-w-md text-base leading-relaxed text-muted"
+              >
                 Reparar las grietas con oro. Ese es el arte del kintsugi y también
                 nuestra forma de acompañarte: una experiencia de belleza cercana,
                 profesional y hecha a tu medida.
               </p>
-              <div className="mt-9 flex flex-wrap gap-3">
+              <div
+                data-reveal
+                style={{ transitionDelay: "180ms" }}
+                className="mt-9 flex flex-wrap gap-3"
+              >
                 <Link
                   href="/reservar"
                   className="rounded-full bg-gold px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink transition-transform hover:-translate-y-0.5"
@@ -114,14 +127,22 @@ export default function Home() {
                   Ver servicios
                 </Link>
               </div>
-              <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6 text-[11px] uppercase tracking-[0.08em] text-muted">
+              <div
+                data-reveal
+                style={{ transitionDelay: "270ms" }}
+                className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6 text-[11px] uppercase tracking-[0.08em] text-muted"
+              >
                 <span>200+ clientas al mes</span>
                 <span>Garantía de 5 días</span>
                 <span>7 especialistas</span>
               </div>
             </div>
 
-            <div className="relative hidden justify-center md:flex">
+            <div
+              data-reveal
+              style={{ transitionDelay: "120ms" }}
+              className="relative hidden justify-center md:flex"
+            >
               <img
                 src="/kintsugi-logo-principal.svg"
                 alt="Kintsugi Studio"
@@ -135,7 +156,7 @@ export default function Home() {
 
         {/* Servicios destacados */}
         <section className="mx-auto max-w-6xl px-6 py-20">
-          <div className="flex items-end justify-between gap-6">
+          <div data-reveal className="flex items-end justify-between gap-6">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                 Servicios destacados
@@ -153,10 +174,12 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED.map((service) => (
+            {FEATURED.map((service, index) => (
               <Link
                 key={service.name}
                 href="/reservar"
+                data-reveal
+                style={{ transitionDelay: `${index * 80}ms` }}
                 className="group flex flex-col rounded-lg border border-white/10 bg-graphite/40 p-6 transition-colors hover:border-gold/40"
               >
                 <h3 className="font-display text-2xl font-semibold text-pearl">
@@ -177,7 +200,7 @@ export default function Home() {
         {/* Filosofía */}
         <section id="filosofia" className="border-y border-white/10 bg-graphite/20">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2">
-            <div>
+            <div data-reveal>
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                 Nuestra filosofía
               </p>
@@ -191,8 +214,13 @@ export default function Home() {
               </p>
             </div>
             <ul className="space-y-5">
-              {PRINCIPLES.map((p) => (
-                <li key={p.n} className="flex gap-4">
+              {PRINCIPLES.map((p, index) => (
+                <li
+                  key={p.n}
+                  data-reveal
+                  style={{ transitionDelay: `${index * 90}ms` }}
+                  className="flex gap-4"
+                >
                   <span className="font-display text-lg text-gold">{p.n}</span>
                   <div>
                     <h3 className="font-semibold text-pearl">{p.t}</h3>
@@ -206,7 +234,7 @@ export default function Home() {
 
         {/* Galería */}
         <section id="galeria" className="mx-auto max-w-6xl px-6 py-20">
-          <div className="flex items-end justify-between gap-6">
+          <div data-reveal className="flex items-end justify-between gap-6">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                 Galería
@@ -227,6 +255,8 @@ export default function Home() {
             {GALLERY.map((label, i) => (
               <div
                 key={label}
+                data-reveal
+                style={{ transitionDelay: `${Math.min(i * 70, 350)}ms` }}
                 className={`flex aspect-square items-end rounded-lg border border-white/10 p-4 ${
                   i % 3 === 0
                     ? "bg-gradient-to-br from-gold/25 via-graphite to-ink"
@@ -246,17 +276,26 @@ export default function Home() {
         {/* Testimonios */}
         <section className="border-t border-white/10 bg-graphite/20">
           <div className="mx-auto max-w-6xl px-6 py-20">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
+            <p
+              data-reveal
+              className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold"
+            >
               Testimonios
             </p>
-            <h2 className="mt-3 font-display text-4xl font-semibold text-pearl md:text-5xl">
+            <h2
+              data-reveal
+              style={{ transitionDelay: "70ms" }}
+              className="mt-3 font-display text-4xl font-semibold text-pearl md:text-5xl"
+            >
               Historias que <em className="italic text-champagne">brillan.</em>
             </h2>
 
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {TESTIMONIALS.map((t) => (
+              {TESTIMONIALS.map((t, index) => (
                 <figure
                   key={t.name}
+                  data-reveal
+                  style={{ transitionDelay: `${index * 90}ms` }}
                   className="rounded-lg border border-white/10 bg-ink p-6"
                 >
                   <div className="text-gold">★★★★★</div>
@@ -275,7 +314,10 @@ export default function Home() {
 
         {/* CTA */}
         <section className="bg-champagne text-ink">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between">
+          <div
+            data-reveal
+            className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between"
+          >
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                 Tu momento
