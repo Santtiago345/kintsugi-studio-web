@@ -3,9 +3,9 @@ import Link from "next/link";
 const NAV = [
   { href: "/", label: "Inicio" },
   { href: "/servicios", label: "Servicios" },
-  { href: "/#filosofia", label: "Filosofía" },
-  { href: "/#galeria", label: "Galería" },
-  { href: "/#contacto", label: "Contacto" },
+  { href: "/filosofia", label: "Filosofía" },
+  { href: "/galeria", label: "Galería" },
+  { href: "/contacto", label: "Contacto" },
 ];
 
 export default function SiteHeader() {

@@ -41,13 +41,18 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/#filosofia" className="transition-colors hover:text-pearl">
+              <Link href="/filosofia" className="transition-colors hover:text-pearl">
                 Filosofía
               </Link>
             </li>
             <li>
-              <Link href="/#galeria" className="transition-colors hover:text-pearl">
+              <Link href="/galeria" className="transition-colors hover:text-pearl">
                 Galería
+              </Link>
+            </li>
+            <li>
+              <Link href="/contacto" className="transition-colors hover:text-pearl">
+                Contacto
               </Link>
             </li>
           </ul>
