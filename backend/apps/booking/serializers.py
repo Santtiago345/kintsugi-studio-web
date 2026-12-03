@@ -17,6 +17,8 @@ class AppointmentItemSerializer(serializers.ModelSerializer):
 
 class AppointmentSerializer(serializers.ModelSerializer):
     professional = serializers.CharField(source="professional.name", read_only=True)
+    professional_id = serializers.IntegerField(read_only=True)
+    duration_min = serializers.SerializerMethodField()
     items = AppointmentItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source="get_status_display", read_only=True)
 
@@ -25,6 +27,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "professional",
+            "professional_id",
+            "duration_min",
             "client",
             "client_name",
             "client_phone",
@@ -37,6 +41,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "notes",
             "items",
         ]
+
+    def get_duration_min(self, obj):
+        start = obj.start_time.hour * 60 + obj.start_time.minute
+        end = obj.end_time.hour * 60 + obj.end_time.minute
+        return max(end - start, 0)
 
 
 class AppointmentCreateSerializer(serializers.Serializer):

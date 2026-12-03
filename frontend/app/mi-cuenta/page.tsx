@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import AppointmentActions from "@/components/appointment-actions";
 import LogoutButton from "@/components/logout-button";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
@@ -153,6 +154,12 @@ export default async function MiCuentaPage() {
                       <p className="mt-2 text-xs text-muted">
                         Profesional: {appointment.professional}
                       </p>
+                      <AppointmentActions
+                        appointmentId={appointment.id}
+                        professionalId={appointment.professional_id}
+                        duration={appointment.duration_min}
+                        currentDate={appointment.date}
+                      />
                     </li>
                   );
                 })}
