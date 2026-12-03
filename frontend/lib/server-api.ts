@@ -47,6 +47,8 @@ export interface AppointmentItem {
 export interface Appointment {
   id: number;
   professional: string;
+  professional_id: number;
+  duration_min: number;
   client: number | null;
   client_name: string;
   client_phone: string;
@@ -68,6 +70,38 @@ export interface Client {
   document: string;
   notes: string;
   is_active: boolean;
+}
+
+export interface Payment {
+  id: number;
+  appointment: number | null;
+  appointment_label: string;
+  client: number | null;
+  client_name: string;
+  amount: number;
+  method: string;
+  method_label: string;
+  notes: string;
+  paid_at: string;
+  created_by: number | null;
+  created_by_name: string | null;
+}
+
+export interface DailyCashSummary {
+  date: string;
+  total: number;
+  count: number;
+  by_method: Record<string, number>;
+  by_method_count: Record<string, number>;
+}
+
+export interface PaymentPayload {
+  amount: number;
+  method: string;
+  appointment?: number | null;
+  client?: number | null;
+  notes?: string;
+  mark_completed?: boolean;
 }
 
 export interface Product {
@@ -237,10 +271,81 @@ export async function updateAppointmentStatus(
   });
 }
 
+export async function cancelAppointment(
+  access: string,
+  id: number,
+): Promise<Appointment> {
+  return djangoFetch<Appointment>(`/appointments/${id}/cancel/`, access, {
+    method: "POST",
+  });
+}
+
+export async function rescheduleAppointment(
+  access: string,
+  id: number,
+  date: string,
+  startTime: string,
+): Promise<Appointment> {
+  return djangoFetch<Appointment>(`/appointments/${id}/reschedule/`, access, {
+    method: "POST",
+    body: JSON.stringify({ date, start_time: startTime }),
+  });
+}
+
 export async function getClients(access: string): Promise<Client[]> {
   return djangoFetch<Client[]>("/clients/", access);
 }
 
+export async function getClient(access: string, id: number): Promise<Client> {
+  return djangoFetch<Client>(`/clients/${id}/`, access);
+}
+
+export async function getClientAppointments(
+  access: string,
+  id: number,
+): Promise<Appointment[]> {
+  return djangoFetch<Appointment[]>(`/clients/${id}/appointments/`, access);
+}
+
+export async function updateClient(
+  access: string,
+  id: number,
+  data: Partial<Omit<Client, "id">>,
+): Promise<Client> {
+  return djangoFetch<Client>(`/clients/${id}/`, access, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function getProducts(access: string): Promise<Product[]> {
   return djangoFetch<Product[]>("/products/", access);
+}
+
+export async function getPayments(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Payment[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Payment[]>(`/payments/${query ? `?${query}` : ""}`, access);
+}
+
+export async function getCashSummary(
+  access: string,
+  date: string,
+): Promise<DailyCashSummary> {
+  return djangoFetch<DailyCashSummary>(
+    `/payments/daily/?date=${encodeURIComponent(date)}`,
+    access,
+  );
+}
+
+export async function createPayment(
+  access: string,
+  payload: PaymentPayload,
+): Promise<Payment> {
+  return djangoFetch<Payment>("/payments/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
