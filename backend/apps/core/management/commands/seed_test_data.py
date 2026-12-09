@@ -29,6 +29,8 @@ from apps.accounts.roles import (
     ensure_roles,
 )
 from apps.booking.models import Appointment, AppointmentItem
+from apps.cash.models import CommissionAdjustment
+from apps.cash.services import monday_of
 from apps.catalog.models import Professional, ProfessionalService, Service
 from apps.clients.models import Client
 from apps.inventory.models import Product, StockMovementType
@@ -74,6 +76,7 @@ class Command(BaseCommand):
         clients = self._seed_clients(users)
         self._seed_products()
         appointments = self._seed_appointments(clients)
+        self._seed_commission_adjustment()
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -249,6 +252,22 @@ class Command(BaseCommand):
             )
 
         return created_count
+
+    def _seed_commission_adjustment(self) -> None:
+        professional = (
+            Professional.objects.filter(user__username="pro_demo").first()
+            or Professional.objects.filter(is_active=True).first()
+        )
+        if professional is None:
+            return
+        today = timezone.localdate()
+        CommissionAdjustment.objects.get_or_create(
+            professional=professional,
+            date=monday_of(today),
+            kind="advance",
+            concept="Almuerzo (demo)",
+            defaults={"amount": 20000, "notes": "Ajuste de demostración."},
+        )
 
     @staticmethod
     def _short_services(professional: Professional) -> list[Service]:

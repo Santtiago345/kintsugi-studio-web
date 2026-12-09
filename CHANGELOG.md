@@ -77,6 +77,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   gastos, efectivo esperado y neto.
 - Panel `/admin/gastos` para registrar y revisar gastos por fecha y categoría, y sección de
   cierre diario en `/admin/caja` con efectivo contado y diferencia.
+- Fase 2.2 — comisiones y liquidación semanal: tasa de comisión y auxilio de transporte
+  configurables por profesional (`Professional.commission_rate` y `transport_daily_rate`).
+- Modelos `CommissionAdjustment` (anticipos, bonos y deducciones) y `Settlement` (liquidación
+  semanal con valores congelados), y atribución opcional de gastos a un profesional.
+- Endpoints `/api/v1/commissions/adjustments/`, `/api/v1/commissions/settlements/` y
+  `/api/v1/commissions/settlements/preview/`, con acción para marcar una liquidación pagada.
+- Panel `/admin/comisiones` con vista previa por profesional, registro de anticipos/ajustes,
+  liquidación de la semana y control de pagos.
+- Ajuste de demostración en `seed_test_data` para probar comisiones en el entorno de test.
 
 ### Cambiado
 

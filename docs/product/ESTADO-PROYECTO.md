@@ -240,7 +240,7 @@ cambio. Orden propuesto:
 | Corte | Entregable | Estado |
 |---|---|---|
 | **F2.1 Cierre de caja y gastos** | Gastos por categoría, efectivo esperado, cierre diario con diferencia y snapshot de totales. | ✓ Hecho (09/12/2026): apps `cash` + `/admin/caja` y `/admin/gastos`. |
-| **F2.2 Comisiones y liquidación** | Regla 55 %/60 % por profesional, anticipos, auxilio de transporte y liquidación semanal. | Pendiente de confirmar reglas con el cliente. |
+| **F2.2 Comisiones y liquidación** | Regla 55 %/60 % por profesional, anticipos, auxilio de transporte y liquidación semanal. | ✓ Hecho (09/12/2026): tasa y transporte configurables por profesional, anticipos/bonos/deducciones, tintes atribuidos y liquidación semanal con snapshot. El 60 % queda como override explícito hasta confirmar la regla. |
 | **F2.3 Proveedores y cuentas por pagar** | Proveedores, facturas, vencimientos y pagos. | Pendiente. |
 | **F2.4 CRM y campañas** | Segmentación, cumpleaños, referidos, tarjetas de regalo y encuesta. | Pendiente. |
 | **F2.5 Recordatorios** | WhatsApp Cloud API y correo con plantillas y ventana configurable. | Bloqueado por credenciales de Meta. |

@@ -1,7 +1,13 @@
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from .models import CashClosing, Expense, Payment
+from .models import (
+    CashClosing,
+    CommissionAdjustment,
+    Expense,
+    Payment,
+    Settlement,
+)
 
 
 @admin.register(Payment)
@@ -19,13 +25,14 @@ class ExpenseAdmin(SimpleHistoryAdmin):
         "occurred_on",
         "category",
         "description",
+        "professional",
         "amount",
         "payment_method",
         "created_by",
     )
-    list_filter = ("category", "payment_method")
+    list_filter = ("category", "payment_method", "professional")
     date_hierarchy = "occurred_on"
-    raw_id_fields = ("created_by",)
+    raw_id_fields = ("professional", "created_by")
     search_fields = ("description", "notes")
 
 
@@ -42,4 +49,38 @@ class CashClosingAdmin(SimpleHistoryAdmin):
     )
     date_hierarchy = "date"
     raw_id_fields = ("closed_by",)
+    search_fields = ("notes",)
+
+
+@admin.register(CommissionAdjustment)
+class CommissionAdjustmentAdmin(SimpleHistoryAdmin):
+    list_display = (
+        "date",
+        "professional",
+        "kind",
+        "amount",
+        "concept",
+        "created_by",
+    )
+    list_filter = ("kind", "professional")
+    date_hierarchy = "date"
+    raw_id_fields = ("professional", "created_by")
+    search_fields = ("concept", "notes")
+
+
+@admin.register(Settlement)
+class SettlementAdmin(SimpleHistoryAdmin):
+    list_display = (
+        "week_start",
+        "week_end",
+        "professional",
+        "sales_total",
+        "commission_amount",
+        "transport_total",
+        "net_total",
+        "status",
+    )
+    list_filter = ("status", "professional")
+    date_hierarchy = "week_start"
+    raw_id_fields = ("professional", "created_by")
     search_fields = ("notes",)
