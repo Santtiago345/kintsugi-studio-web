@@ -46,6 +46,7 @@ export function formatTime(value: string): string {
 export function formatTimeFromIso(iso: string): string {
   const date = new Date(iso);
   return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,

@@ -1,3 +1,4 @@
+import { reservedMinutes } from "./booking";
 import { formatCOP } from "./format";
 import type { Service, ServiceCategory } from "./api";
 
@@ -54,4 +55,23 @@ export function durationLabel(service: Service): string {
     return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
   }
   return `${min} min`;
+}
+
+/**
+ * Un servicio solo se puede reservar en línea si tiene duración y precio.
+ * Los adicionales (sin duración) y las promociones de $0 se cotizan en el salón.
+ */
+export function isBookableService(service: Service): boolean {
+  return service.is_active && service.price > 0 && reservedMinutes(service) > 0;
+}
+
+/** Etiqueta para los servicios que no se reservan en línea. */
+export function serviceBadge(service: Service): string | null {
+  if (service.price <= 0) {
+    return "Promoción";
+  }
+  if (reservedMinutes(service) <= 0) {
+    return "Adicional";
+  }
+  return null;
 }

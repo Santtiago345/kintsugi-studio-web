@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+from django.contrib.auth import get_user_model
 
 from apps.catalog.models import Professional, Service, ServiceCategory
 from apps.clients.models import Client
@@ -193,3 +194,73 @@ def test_create_with_client_link(professional, service):
     )
 
     assert appointment.client == client
+
+
+@pytest.mark.django_db
+def test_public_booking_creates_client_from_contact(professional, service):
+    appointment = create_appointment(
+        professional=professional,
+        date=MONDAY,
+        start_time="10:00",
+        services=[service],
+        client_name="Ana",
+        client_phone="+57 313 206 5167",
+        client_email="ANA@Example.com",
+    )
+
+    client = appointment.client
+    assert client is not None
+    assert client.name == "Ana"
+    assert client.phone_normalized == "3132065167"
+    assert client.email_normalized == "ana@example.com"
+
+
+@pytest.mark.django_db
+def test_public_booking_reuses_client_by_phone(professional, service):
+    existing = Client.objects.create(name="Ana", phone="3132065167")
+
+    appointment = create_appointment(
+        professional=professional,
+        date=MONDAY,
+        start_time="10:00",
+        services=[service],
+        client_name="Ana",
+        client_phone="+57 313 206 5167",
+        client_email="ana@example.com",
+    )
+
+    existing.refresh_from_db()
+    assert appointment.client == existing
+    assert existing.email_normalized == "ana@example.com"
+
+
+@pytest.mark.django_db
+def test_authenticated_booking_uses_client_profile(professional, service):
+    user = get_user_model().objects.create_user(
+        username="clienta", password="pass12345"
+    )
+    profile = Client.objects.create(name="Camila", user=user)
+
+    appointment = create_appointment(
+        professional=professional,
+        date=MONDAY,
+        start_time="10:00",
+        services=[service],
+        client_name="Camila",
+        user=user,
+    )
+
+    assert appointment.client == profile
+
+
+@pytest.mark.django_db
+def test_booking_without_contact_has_no_client(professional, service):
+    appointment = create_appointment(
+        professional=professional,
+        date=MONDAY,
+        start_time="10:00",
+        services=[service],
+        client_name="Ana",
+    )
+
+    assert appointment.client is None
