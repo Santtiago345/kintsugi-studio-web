@@ -11,6 +11,11 @@ class Client(TimeStampedModel):
     phone = models.CharField(max_length=30, blank=True, db_index=True)
     email = models.EmailField(blank=True, db_index=True)
     document = models.CharField(max_length=30, blank=True)
+    birthday = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Cumpleaños para el bono y la campaña anual.",
+    )
     phone_normalized = models.CharField(max_length=20, blank=True, db_index=True)
     email_normalized = models.EmailField(blank=True, db_index=True)
     notes = models.TextField(blank=True)
