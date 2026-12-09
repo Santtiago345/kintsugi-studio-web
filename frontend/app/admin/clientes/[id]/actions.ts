@@ -17,6 +17,7 @@ export async function updateClientAction(formData: FormData): Promise<void> {
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const document = String(formData.get("document") ?? "").trim();
+  const birthday = String(formData.get("birthday") ?? "").trim();
   const notes = String(formData.get("notes") ?? "");
   const isActive = formData.get("is_active") === "on";
 
@@ -25,9 +26,17 @@ export async function updateClientAction(formData: FormData): Promise<void> {
     phone: string;
     email: string;
     document: string;
+    birthday: string | null;
     notes: string;
     is_active: boolean;
-  } = { phone, email, document, notes, is_active: isActive };
+  } = {
+    phone,
+    email,
+    document,
+    birthday: birthday || null,
+    notes,
+    is_active: isActive,
+  };
 
   if (name) {
     payload.name = name;

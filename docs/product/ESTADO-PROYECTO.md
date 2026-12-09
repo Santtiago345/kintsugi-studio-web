@@ -242,9 +242,15 @@ cambio. Orden propuesto:
 | **F2.1 Cierre de caja y gastos** | Gastos por categoría, efectivo esperado, cierre diario con diferencia y snapshot de totales. | ✓ Hecho (09/12/2026): apps `cash` + `/admin/caja` y `/admin/gastos`. |
 | **F2.2 Comisiones y liquidación** | Regla 55 %/60 % por profesional, anticipos, auxilio de transporte y liquidación semanal. | ✓ Hecho (09/12/2026): tasa y transporte configurables por profesional, anticipos/bonos/deducciones, tintes atribuidos y liquidación semanal con snapshot. El 60 % queda como override explícito hasta confirmar la regla. |
 | **F2.3 Proveedores y cuentas por pagar** | Proveedores, facturas, vencimientos y pagos. | ✓ Hecho (09/12/2026): proveedores, cuentas por pagar, pagos parciales/totales, vencimientos y resumen; integrado al efectivo de caja. |
-| **F2.4 CRM y campañas** | Segmentación, cumpleaños, referidos, tarjetas de regalo y encuesta. | Pendiente. |
+| **F2.4 CRM y campañas** | Segmentación, cumpleaños, referidos, tarjetas de regalo y encuesta. | ✓ Hecho (09/12/2026): segmentación con cumpleaños, referidos 5.000/20.000, tarjetas con saldo, encuesta pública y campañas en borrador. El envío queda para F2.5. |
 | **F2.5 Recordatorios** | WhatsApp Cloud API y correo con plantillas y ventana configurable. | Bloqueado por credenciales de Meta. |
 | **F2.6 Reportes** | Ticket promedio, retención, LTV, márgenes y exportación CSV/Excel. | Pendiente. |
+
+**Reglas de segmentación (F2.4):** nuevos = alta en los últimos 30 días; frecuentes = 3 o más
+citas completadas en 90 días; inactivos = última cita completada hace más de 90 días (o alta
+antigua sin citas); alto valor = $500.000 o más facturado en 12 meses; cumpleaños = próximos 7
+días. Son parámetros centralizados en `backend/apps/crm/services.py` para ajustarlos con el
+cliente. Los referidos otorgan $5.000 por convertido y $20.000 al llegar a tres.
 
 **Regla de secuencia:** primero se cierra la caja y se estabilizan los números; después se
 automatizan comisiones y proveedores. Los recordatorios de WhatsApp no bloquean el resto.

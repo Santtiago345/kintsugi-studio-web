@@ -168,6 +168,18 @@ export default async function ClientDetailPage({ params }: ClientPageProps) {
 
           <label className="block">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Cumpleaños
+            </span>
+            <input
+              name="birthday"
+              type="date"
+              defaultValue={client.birthday ?? ""}
+              className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none [color-scheme:dark] focus:border-gold/60"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
               Notas internas
             </span>
             <textarea

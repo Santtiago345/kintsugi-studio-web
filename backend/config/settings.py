@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.cash",
     "apps.inventory",
     "apps.dashboard",
+    "apps.crm",
 ]
 
 MIDDLEWARE = [

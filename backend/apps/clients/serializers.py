@@ -12,6 +12,7 @@ class ClientSerializer(serializers.ModelSerializer):
             "phone",
             "email",
             "document",
+            "birthday",
             "notes",
             "is_active",
         ]
