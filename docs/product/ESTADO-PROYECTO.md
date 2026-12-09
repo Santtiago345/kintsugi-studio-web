@@ -232,6 +232,23 @@ Duración objetivo: **4–6 semanas** de trabajo parcial de dos personas.
 **Regla de secuencia:** el motor de disponibilidad y la agenda van antes que cualquier pantalla
 bonita. Es el corazón del producto y el mayor riesgo técnico.
 
+### 8.1 Plan de ejecución — Fase 2
+
+La Fase 2 se entrega por cortes pequeños para no mezclar CRM, finanzas y marketing en un solo
+cambio. Orden propuesto:
+
+| Corte | Entregable | Estado |
+|---|---|---|
+| **F2.1 Cierre de caja y gastos** | Gastos por categoría, efectivo esperado, cierre diario con diferencia y snapshot de totales. | ✓ Hecho (09/12/2026): apps `cash` + `/admin/caja` y `/admin/gastos`. |
+| **F2.2 Comisiones y liquidación** | Regla 55 %/60 % por profesional, anticipos, auxilio de transporte y liquidación semanal. | Pendiente de confirmar reglas con el cliente. |
+| **F2.3 Proveedores y cuentas por pagar** | Proveedores, facturas, vencimientos y pagos. | Pendiente. |
+| **F2.4 CRM y campañas** | Segmentación, cumpleaños, referidos, tarjetas de regalo y encuesta. | Pendiente. |
+| **F2.5 Recordatorios** | WhatsApp Cloud API y correo con plantillas y ventana configurable. | Bloqueado por credenciales de Meta. |
+| **F2.6 Reportes** | Ticket promedio, retención, LTV, márgenes y exportación CSV/Excel. | Pendiente. |
+
+**Regla de secuencia:** primero se cierra la caja y se estabilizan los números; después se
+automatizan comisiones y proveedores. Los recordatorios de WhatsApp no bloquean el resto.
+
 ---
 
 ## 9. Estándares de trabajo
@@ -260,7 +277,7 @@ bonita. Es el corazón del producto y el mayor riesgo técnico.
    propuesta y los Workshops 1 y 2 a PDF.
 4. **Pedir al cliente** los datos faltantes: duraciones de adicionales de uñas y maquillaje,
    logo vectorial y política de cancelación.
-5. **Iniciar Fase 2**: recordatorios por WhatsApp, cierre de caja, comisiones 55 %/60 % y
-   reportes.
+5. **Continuar Fase 2**: comisiones/liquidación semanal (F2.2), proveedores (F2.3) y
+   recordatorios por WhatsApp cuando estén las credenciales de Meta (F2.5).
 
 > Este documento debe revisarse al cerrar cada etapa para mantener una sola versión de la verdad.

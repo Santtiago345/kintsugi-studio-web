@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireStaff } from "@/lib/admin-session";
-import { createPayment } from "@/lib/server-api";
+import { createCashClosing, createPayment } from "@/lib/server-api";
 
 export async function registerPaymentAction(formData: FormData): Promise<void> {
   const { access } = await requireStaff();
@@ -31,4 +31,25 @@ export async function registerPaymentAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/caja");
   revalidatePath("/admin");
   revalidatePath("/admin/agenda");
+}
+
+export async function closeCashAction(formData: FormData): Promise<void> {
+  const { access } = await requireStaff();
+
+  const date = String(formData.get("date") ?? "");
+  const countedCash = Number(formData.get("counted_cash"));
+  const notes = String(formData.get("notes") ?? "");
+
+  if (!date || !Number.isInteger(countedCash) || countedCash < 0) {
+    return;
+  }
+
+  await createCashClosing(access, {
+    date,
+    counted_cash: countedCash,
+    notes,
+  });
+
+  revalidatePath("/admin/caja");
+  revalidatePath("/admin");
 }
