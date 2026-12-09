@@ -2,9 +2,18 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.booking.models import Appointment
+from apps.catalog.models import Professional
 from apps.clients.models import Client
 
-from .models import CashClosing, Expense, Payment, PaymentMethod
+from .models import (
+    CashClosing,
+    CommissionAdjustment,
+    Expense,
+    Payment,
+    PaymentMethod,
+    Settlement,
+)
+from .services import monday_of
 
 
 class PaymentSerializer(serializers.ModelSerializer):
@@ -56,6 +65,10 @@ class ExpenseSerializer(serializers.ModelSerializer):
         source="get_payment_method_display",
         read_only=True,
     )
+    professional_name = serializers.CharField(
+        source="professional.name",
+        read_only=True,
+    )
     created_by_name = serializers.CharField(
         source="created_by.username",
         read_only=True,
@@ -73,6 +86,8 @@ class ExpenseSerializer(serializers.ModelSerializer):
             "payment_method",
             "payment_method_label",
             "occurred_on",
+            "professional",
+            "professional_name",
             "created_by",
             "created_by_name",
             "created_at",
@@ -90,6 +105,7 @@ class ExpenseCreateSerializer(serializers.ModelSerializer):
             "notes",
             "payment_method",
             "occurred_on",
+            "professional",
         ]
 
     def validate_description(self, value):
@@ -138,6 +154,142 @@ class CashClosingCreateSerializer(serializers.Serializer):
         if CashClosing.objects.filter(date=value).exists():
             raise serializers.ValidationError("La caja de ese día ya está cerrada.")
         return value
+
+
+class CommissionAdjustmentSerializer(serializers.ModelSerializer):
+    professional_name = serializers.CharField(
+        source="professional.name",
+        read_only=True,
+    )
+    kind_label = serializers.CharField(source="get_kind_display", read_only=True)
+    created_by_name = serializers.CharField(
+        source="created_by.username",
+        read_only=True,
+    )
+
+    class Meta:
+        model = CommissionAdjustment
+        fields = [
+            "id",
+            "professional",
+            "professional_name",
+            "date",
+            "kind",
+            "kind_label",
+            "amount",
+            "concept",
+            "notes",
+            "created_by",
+            "created_by_name",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class CommissionAdjustmentCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CommissionAdjustment
+        fields = ["professional", "date", "kind", "amount", "concept", "notes"]
+
+    def validate_concept(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Escribe el concepto del ajuste.")
+        return value
+
+
+class SettlementSerializer(serializers.ModelSerializer):
+    professional_name = serializers.CharField(
+        source="professional.name",
+        read_only=True,
+    )
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    created_by_name = serializers.CharField(
+        source="created_by.username",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Settlement
+        fields = [
+            "id",
+            "professional",
+            "professional_name",
+            "week_start",
+            "week_end",
+            "sales_total",
+            "commission_rate",
+            "commission_amount",
+            "advances_total",
+            "bonuses_total",
+            "deductions_total",
+            "supply_expenses_total",
+            "transport_days",
+            "transport_daily_rate",
+            "transport_total",
+            "net_total",
+            "status",
+            "status_label",
+            "notes",
+            "paid_at",
+            "created_by",
+            "created_by_name",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class SettlementCreateSerializer(serializers.Serializer):
+    professional = serializers.PrimaryKeyRelatedField(
+        queryset=Professional.objects.all(),
+    )
+    week_start = serializers.DateField()
+    commission_rate = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=100,
+    )
+    transport_days = serializers.IntegerField(required=False, min_value=0)
+    notes = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_week_start(self, value):
+        week_start = monday_of(value)
+        if week_start > monday_of(timezone.localdate()):
+            raise serializers.ValidationError(
+                "No se puede liquidar una semana futura."
+            )
+        return week_start
+
+    def validate(self, attrs):
+        exists = Settlement.objects.filter(
+            professional=attrs["professional"],
+            week_start=attrs["week_start"],
+        ).exists()
+        if exists:
+            raise serializers.ValidationError(
+                "Ese profesional ya tiene una liquidación para esa semana."
+            )
+        return attrs
+
+
+class SettlementPreviewSerializer(serializers.Serializer):
+    professional = serializers.IntegerField()
+    professional_name = serializers.CharField()
+    week_start = serializers.DateField()
+    week_end = serializers.DateField()
+    sales_total = serializers.IntegerField()
+    commission_rate = serializers.IntegerField()
+    commission_amount = serializers.IntegerField()
+    advances_total = serializers.IntegerField()
+    bonuses_total = serializers.IntegerField()
+    deductions_total = serializers.IntegerField()
+    supply_expenses_total = serializers.IntegerField()
+    transport_days = serializers.IntegerField()
+    transport_daily_rate = serializers.IntegerField()
+    transport_total = serializers.IntegerField()
+    net_total = serializers.IntegerField()
+    settlement_id = serializers.IntegerField(allow_null=True)
+    settlement_status = serializers.CharField(allow_null=True)
 
 
 class PaymentCreateSerializer(serializers.Serializer):

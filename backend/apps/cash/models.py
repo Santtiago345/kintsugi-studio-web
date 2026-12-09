@@ -4,7 +4,7 @@ from django.utils import timezone
 from simple_history.models import HistoricalRecords
 
 from apps.booking.models import Appointment
-from apps.catalog.models import TimeStampedModel
+from apps.catalog.models import Professional, TimeStampedModel
 from apps.clients.models import Client
 
 
@@ -96,6 +96,14 @@ class Expense(TimeStampedModel):
         db_index=True,
         help_text="Fecha en que se realizó el gasto.",
     )
+    professional = models.ForeignKey(
+        Professional,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="expenses",
+        help_text="Profesional al que se atribuye el gasto (p. ej. tintes).",
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -172,3 +180,113 @@ class CashClosing(TimeStampedModel):
 
     def __str__(self):
         return f"Cierre {self.date} · contado ${self.counted_cash:,}"
+
+
+class AdjustmentKind(models.TextChoices):
+    ADVANCE = "advance", "Anticipo"
+    BONUS = "bonus", "Bonificación"
+    DEDUCTION = "deduction", "Deducción"
+
+
+class CommissionAdjustment(TimeStampedModel):
+    """Anticipo, bonificación o deducción aplicada a la liquidación semanal."""
+
+    professional = models.ForeignKey(
+        Professional,
+        on_delete=models.PROTECT,
+        related_name="commission_adjustments",
+    )
+    date = models.DateField(default=timezone.localdate, db_index=True)
+    kind = models.CharField(
+        max_length=20,
+        choices=AdjustmentKind.choices,
+        default=AdjustmentKind.ADVANCE,
+    )
+    amount = models.PositiveIntegerField(help_text="Monto en COP.")
+    concept = models.CharField(max_length=200)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="commission_adjustments_created",
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Ajuste de comisión"
+        verbose_name_plural = "Ajustes de comisión"
+        ordering = ["-date", "-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name="commission_adjustment_amount_positive",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} · {self.professional} · ${self.amount:,}"
+
+
+class SettlementStatus(models.TextChoices):
+    DRAFT = "draft", "Borrador"
+    PAID = "paid", "Pagada"
+
+
+class Settlement(TimeStampedModel):
+    """Liquidación semanal con los valores congelados al momento de liquidar."""
+
+    professional = models.ForeignKey(
+        Professional,
+        on_delete=models.PROTECT,
+        related_name="settlements",
+    )
+    week_start = models.DateField()
+    week_end = models.DateField()
+    sales_total = models.PositiveIntegerField(default=0)
+    commission_rate = models.PositiveSmallIntegerField(default=55)
+    commission_amount = models.PositiveIntegerField(default=0)
+    advances_total = models.PositiveIntegerField(default=0)
+    bonuses_total = models.PositiveIntegerField(default=0)
+    deductions_total = models.PositiveIntegerField(default=0)
+    supply_expenses_total = models.PositiveIntegerField(default=0)
+    transport_days = models.PositiveIntegerField(default=0)
+    transport_daily_rate = models.PositiveIntegerField(default=0)
+    transport_total = models.PositiveIntegerField(default=0)
+    net_total = models.IntegerField(default=0)
+    status = models.CharField(
+        max_length=10,
+        choices=SettlementStatus.choices,
+        default=SettlementStatus.DRAFT,
+    )
+    notes = models.TextField(blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="settlements_created",
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Liquidación"
+        verbose_name_plural = "Liquidaciones"
+        ordering = ["-week_start", "professional__name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["professional", "week_start"],
+                name="uniq_settlement_professional_week",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(week_end__gte=models.F("week_start")),
+                name="settlement_week_valid",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.professional} · {self.week_start}–{self.week_end}"
