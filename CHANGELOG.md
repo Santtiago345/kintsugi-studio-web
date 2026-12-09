@@ -71,6 +71,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   normalizado, reutilizando la ficha del usuario autenticado si tiene una.
 - Filtro de servicios no reservables en `/reservar` y etiquetas «Adicional» / «Promoción» en
   `/servicios`.
+- Fase 2.1 — cierre de caja y gastos: modelos `Expense` y `CashClosing` con auditoría,
+  categorías de gasto y snapshot de totales al cerrar.
+- Endpoints `/api/v1/expenses/`, `/api/v1/cash/closings/` y resumen diario ampliado con
+  gastos, efectivo esperado y neto.
+- Panel `/admin/gastos` para registrar y revisar gastos por fecha y categoría, y sección de
+  cierre diario en `/admin/caja` con efectivo contado y diferencia.
 
 ### Cambiado
 

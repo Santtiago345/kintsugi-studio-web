@@ -93,6 +93,59 @@ export interface DailyCashSummary {
   count: number;
   by_method: Record<string, number>;
   by_method_count: Record<string, number>;
+  expenses_total: number;
+  expense_count: number;
+  expenses_by_category: Record<string, number>;
+  cash_income: number;
+  cash_expenses: number;
+  expected_cash: number;
+  net: number;
+}
+
+export interface Expense {
+  id: number;
+  category: string;
+  category_label: string;
+  amount: number;
+  description: string;
+  notes: string;
+  payment_method: string;
+  payment_method_label: string;
+  occurred_on: string;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface ExpensePayload {
+  category: string;
+  amount: number;
+  description: string;
+  notes?: string;
+  payment_method: string;
+  occurred_on: string;
+}
+
+export interface CashClosing {
+  id: number;
+  date: string;
+  total_income: number;
+  cash_income: number;
+  total_expenses: number;
+  cash_expenses: number;
+  expected_cash: number;
+  counted_cash: number;
+  difference: number;
+  notes: string;
+  closed_by: number | null;
+  closed_by_name: string | null;
+  closed_at: string;
+}
+
+export interface CashClosingPayload {
+  date?: string;
+  counted_cash: number;
+  notes?: string;
 }
 
 export interface PaymentPayload {
@@ -378,6 +431,45 @@ export async function createPayment(
   payload: PaymentPayload,
 ): Promise<Payment> {
   return djangoFetch<Payment>("/payments/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getExpenses(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Expense[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Expense[]>(`/expenses/${query ? `?${query}` : ""}`, access);
+}
+
+export async function createExpense(
+  access: string,
+  payload: ExpensePayload,
+): Promise<Expense> {
+  return djangoFetch<Expense>("/expenses/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getCashClosings(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<CashClosing[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<CashClosing[]>(
+    `/cash/closings/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createCashClosing(
+  access: string,
+  payload: CashClosingPayload,
+): Promise<CashClosing> {
+  return djangoFetch<CashClosing>("/cash/closings/", access, {
     method: "POST",
     body: JSON.stringify(payload),
   });
