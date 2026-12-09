@@ -112,6 +112,8 @@ export interface Expense {
   payment_method: string;
   payment_method_label: string;
   occurred_on: string;
+  professional: number | null;
+  professional_name: string | null;
   created_by: number | null;
   created_by_name: string | null;
   created_at: string;
@@ -124,6 +126,93 @@ export interface ExpensePayload {
   notes?: string;
   payment_method: string;
   occurred_on: string;
+  professional?: number | null;
+}
+
+export interface Professional {
+  id: number;
+  name: string;
+  role: string;
+  color: string;
+  is_active: boolean;
+}
+
+export interface CommissionAdjustment {
+  id: number;
+  professional: number;
+  professional_name: string;
+  date: string;
+  kind: string;
+  kind_label: string;
+  amount: number;
+  concept: string;
+  notes: string;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface CommissionAdjustmentPayload {
+  professional: number;
+  date: string;
+  kind: string;
+  amount: number;
+  concept: string;
+  notes?: string;
+}
+
+export interface SettlementPreview {
+  professional: number;
+  professional_name: string;
+  week_start: string;
+  week_end: string;
+  sales_total: number;
+  commission_rate: number;
+  commission_amount: number;
+  advances_total: number;
+  bonuses_total: number;
+  deductions_total: number;
+  supply_expenses_total: number;
+  transport_days: number;
+  transport_daily_rate: number;
+  transport_total: number;
+  net_total: number;
+  settlement_id: number | null;
+  settlement_status: string | null;
+}
+
+export interface Settlement {
+  id: number;
+  professional: number;
+  professional_name: string;
+  week_start: string;
+  week_end: string;
+  sales_total: number;
+  commission_rate: number;
+  commission_amount: number;
+  advances_total: number;
+  bonuses_total: number;
+  deductions_total: number;
+  supply_expenses_total: number;
+  transport_days: number;
+  transport_daily_rate: number;
+  transport_total: number;
+  net_total: number;
+  status: string;
+  status_label: string;
+  notes: string;
+  paid_at: string | null;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface SettlementPayload {
+  professional: number;
+  week_start: string;
+  commission_rate?: number;
+  transport_days?: number;
+  notes?: string;
 }
 
 export interface CashClosing {
@@ -470,6 +559,71 @@ export async function createCashClosing(
   payload: CashClosingPayload,
 ): Promise<CashClosing> {
   return djangoFetch<CashClosing>("/cash/closings/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getProfessionals(access: string): Promise<Professional[]> {
+  return djangoFetch<Professional[]>("/professionals/", access);
+}
+
+export async function getSettlementPreviews(
+  access: string,
+  weekStart: string,
+): Promise<SettlementPreview[]> {
+  return djangoFetch<SettlementPreview[]>(
+    `/commissions/settlements/preview/?week_start=${encodeURIComponent(weekStart)}`,
+    access,
+  );
+}
+
+export async function getSettlements(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Settlement[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Settlement[]>(
+    `/commissions/settlements/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createSettlement(
+  access: string,
+  payload: SettlementPayload,
+): Promise<Settlement> {
+  return djangoFetch<Settlement>("/commissions/settlements/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function paySettlement(
+  access: string,
+  id: number,
+): Promise<Settlement> {
+  return djangoFetch<Settlement>(`/commissions/settlements/${id}/pay/`, access, {
+    method: "POST",
+  });
+}
+
+export async function getCommissionAdjustments(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<CommissionAdjustment[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<CommissionAdjustment[]>(
+    `/commissions/adjustments/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createCommissionAdjustment(
+  access: string,
+  payload: CommissionAdjustmentPayload,
+): Promise<CommissionAdjustment> {
+  return djangoFetch<CommissionAdjustment>("/commissions/adjustments/", access, {
     method: "POST",
     body: JSON.stringify(payload),
   });

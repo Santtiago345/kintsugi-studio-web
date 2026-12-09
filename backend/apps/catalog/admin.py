@@ -28,8 +28,16 @@ class ServiceAdmin(SimpleHistoryAdmin):
 
 @admin.register(Professional)
 class ProfessionalAdmin(SimpleHistoryAdmin):
-    list_display = ("name", "role", "color", "user", "is_active")
-    list_editable = ("color", "is_active")
+    list_display = (
+        "name",
+        "role",
+        "commission_rate",
+        "transport_daily_rate",
+        "color",
+        "user",
+        "is_active",
+    )
+    list_editable = ("commission_rate", "transport_daily_rate", "color", "is_active")
     raw_id_fields = ("user",)
     search_fields = ("name", "role")
 
