@@ -60,7 +60,7 @@ export default function MobileNav() {
       {open && (
         <div
           id="mobile-menu"
-          className="absolute inset-x-0 top-full border-b border-white/10 bg-ink/95 px-6 py-6 shadow-xl backdrop-blur-md"
+          className="absolute inset-x-0 top-full border-b border-white/10 bg-ink px-6 py-6 shadow-xl"
         >
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
