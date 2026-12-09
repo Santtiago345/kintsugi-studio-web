@@ -18,7 +18,12 @@ import {
   type ServiceCategory,
 } from "@/lib/api";
 import { reservedMinutes } from "@/lib/booking";
-import { groupServicesByCategory, priceLabel, type ServiceGroup } from "@/lib/catalog";
+import {
+  groupServicesByCategory,
+  isBookableService,
+  priceLabel,
+  type ServiceGroup,
+} from "@/lib/catalog";
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -54,12 +59,21 @@ export default function ReservarPage() {
   const [submitting, setSubmitting] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);
 
-  const groups: ServiceGroup[] = useMemo(
-    () => groupServicesByCategory(services, categories),
-    [services, categories],
+  const bookableServices = useMemo(
+    () => services.filter(isBookableService),
+    [services],
   );
 
-  const selectedService = services.find((service) => service.id === serviceId) ?? null;
+  const groups: ServiceGroup[] = useMemo(
+    () => groupServicesByCategory(bookableServices, categories),
+    [bookableServices, categories],
+  );
+
+  const hiddenCount = services.length - bookableServices.length;
+  const hasContact = phone.trim().length > 0 || email.trim().length > 0;
+
+  const selectedService =
+    bookableServices.find((service) => service.id === serviceId) ?? null;
   const duration = selectedService ? reservedMinutes(selectedService) : 0;
 
   useEffect(() => {
@@ -125,7 +139,15 @@ export default function ReservarPage() {
   }, [professionalId, date, duration]);
 
   async function confirm() {
-    if (!selectedService || professionalId == null || !selectedSlot || !name.trim()) return;
+    if (
+      !selectedService ||
+      professionalId == null ||
+      !selectedSlot ||
+      !name.trim() ||
+      !hasContact
+    ) {
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -216,8 +238,19 @@ export default function ReservarPage() {
           <section>
             {loadingCatalog ? (
               <p className="text-muted">Cargando catálogo…</p>
+            ) : groups.length === 0 ? (
+              <p className="text-muted">
+                No hay servicios reservables en línea por ahora. Escríbenos por WhatsApp para
+                agendar una valoración.
+              </p>
             ) : (
               <div className="space-y-6">
+                {hiddenCount > 0 && (
+                  <p className="text-xs text-muted">
+                    Los adicionales y las promociones sin duración se cotizan en el salón; no
+                    aparecen en este paso.
+                  </p>
+                )}
                 {groups.map((group) => (
                   <fieldset key={group.slug}>
                     <legend className="mb-3 font-display text-2xl text-champagne">
@@ -411,6 +444,9 @@ export default function ReservarPage() {
                   className="mt-1 block w-full rounded-lg border border-white/20 bg-graphite px-3 py-2 text-pearl"
                 />
               </label>
+              <p className="-mt-2 text-xs text-muted">
+                Deja al menos un teléfono o correo para asociar la cita a tu historial.
+              </p>
 
               <div className="rounded-lg border border-white/10 bg-graphite/40 px-4 py-3 text-sm">
                 <p className="text-muted">Resumen</p>
@@ -430,7 +466,7 @@ export default function ReservarPage() {
                 </button>
                 <button
                   type="button"
-                  disabled={!name.trim() || submitting}
+                  disabled={!name.trim() || !hasContact || submitting}
                   onClick={confirm}
                   className="rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink disabled:opacity-40"
                 >

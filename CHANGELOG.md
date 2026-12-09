@@ -64,6 +64,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   `CSRF_TRUSTED_ORIGINS`.
 - Smoke test de `/api/v1/health/` en los workflows de `test` y `production` mediante los
   secretos `TEST_API_URL` y `PRODUCTION_API_URL`.
+- Menú móvil accesible en el encabezado con navegación, ingreso y CTA de reserva.
+- Ruta BFF `/api/book` que reenvía la reserva pública a Django y adjunta la sesión cuando
+  existe, para asociar la cita al perfil de cliente.
+- Resolución automática de la ficha de CRM en reservas públicas por teléfono o correo
+  normalizado, reutilizando la ficha del usuario autenticado si tiene una.
+- Filtro de servicios no reservables en `/reservar` y etiquetas «Adicional» / «Promoción» en
+  `/servicios`.
 
 ### Cambiado
 
@@ -82,6 +89,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   único `README.md` en el repositorio.
 - El alcance del MVP se alineó con las respuestas del cliente: pagos en línea al roadmap y
   cierre de caja a la Fase 2.
+- El backend pasa a Render Starter (0,5 CPU / 512 MB) con 2 workers de Gunicorn para evitar
+  OOM; la guía documenta el mapa de almacenamiento (Neon para datos, R2 para archivos y disco
+  de Render efímero).
+- La hora de las citas se muestra siempre en la zona horaria de Bogotá, sin depender de la
+  zona del navegador.
+- La reserva pública exige al menos un teléfono o correo para poder enlazar la cita con el
+  historial de la clienta.
 
 ## [2026-11-10]
 

@@ -190,6 +190,7 @@ class AppointmentViewSet(
                 client_email=data.get("client_email", ""),
                 notes=data.get("notes", ""),
                 client=client_obj,
+                user=request.user,
             )
         except OverlapError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)

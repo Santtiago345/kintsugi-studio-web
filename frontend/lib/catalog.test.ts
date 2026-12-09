@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { Service } from "./api";
-import { durationLabel, groupServicesByCategory, priceLabel } from "./catalog";
+import {
+  durationLabel,
+  groupServicesByCategory,
+  isBookableService,
+  priceLabel,
+  serviceBadge,
+} from "./catalog";
 
 const service = (overrides: Partial<Service> = {}): Service => ({
   id: 1,
@@ -64,5 +70,37 @@ describe("durationLabel", () => {
 
   it("renders a dash when duration is missing", () => {
     expect(durationLabel(service({ duration_min: null }))).toBe("—");
+  });
+});
+
+describe("isBookableService", () => {
+  it("accepts services with duration and price", () => {
+    expect(isBookableService(service())).toBe(true);
+  });
+
+  it("rejects services without duration", () => {
+    expect(isBookableService(service({ duration_min: null, duration_max: null }))).toBe(
+      false,
+    );
+  });
+
+  it("rejects zero-price promotions", () => {
+    expect(isBookableService(service({ price: 0 }))).toBe(false);
+  });
+});
+
+describe("serviceBadge", () => {
+  it("labels services that are added in the salon", () => {
+    expect(serviceBadge(service({ duration_min: null, duration_max: null }))).toBe(
+      "Adicional",
+    );
+  });
+
+  it("labels zero-price promotions", () => {
+    expect(serviceBadge(service({ price: 0 }))).toBe("Promoción");
+  });
+
+  it("returns null for bookable services", () => {
+    expect(serviceBadge(service())).toBeNull();
   });
 });

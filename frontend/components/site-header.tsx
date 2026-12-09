@@ -1,17 +1,12 @@
 import Link from "next/link";
 
-const NAV = [
-  { href: "/", label: "Inicio" },
-  { href: "/servicios", label: "Servicios" },
-  { href: "/filosofia", label: "Filosofía" },
-  { href: "/galeria", label: "Galería" },
-  { href: "/contacto", label: "Contacto" },
-];
+import MobileNav from "@/components/mobile-nav";
+import { NAV_ITEMS } from "@/lib/nav";
 
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center gap-8 px-6 py-4">
+      <div className="relative mx-auto flex max-w-6xl items-center gap-8 px-6 py-4">
         <Link href="/" className="flex items-center gap-3">
           <img
             src="/kintsugi-isotipo.svg"
@@ -31,7 +26,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="ml-auto hidden items-center gap-7 lg:flex">
-          {NAV.map((item) => (
+          {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -55,6 +50,7 @@ export default function SiteHeader() {
           >
             Reservar
           </Link>
+          <MobileNav />
         </div>
       </div>
     </header>

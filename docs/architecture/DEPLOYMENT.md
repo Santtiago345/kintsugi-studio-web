@@ -20,13 +20,27 @@ GitHub (main / test)
 | Componente | Servicio | Plan inicial | Qué contiene |
 |---|---|---|---|
 | Frontend | Vercel | Hobby (gratis) | Next.js, Vercel Analytics. |
-| Backend | Render | Free | Docker `backend/Dockerfile`, Gunicorn, WhiteNoise, admin, Swagger. |
+| Backend | Render | Starter (7 USD/mes) | Docker `backend/Dockerfile`, Gunicorn, WhiteNoise, admin, Swagger. |
 | Base de datos | Neon | Free | PostgreSQL 16/17 con `sslmode=require`. |
 | CI/CD | GitHub Actions | Gratis | Checks + smoke test de salud. |
 
-> **Nota sobre el plan free de Render:** el servicio se suspende tras ~15 minutos sin tráfico.
-> La primera petición después de la pausa tarda entre 30 y 60 segundos. Para la demostración
-> del curso, abre la web unos minutos antes o cambia a Render Starter (7 USD/mes).
+> **Plan elegido: Starter (7 USD/mes).** Mantiene el servicio siempre activo, da Shell y
+> one-off jobs, y evita la suspensión del plan Free. El plan Free sigue disponible como
+> alternativa de costo cero, pero se suspende tras ~15 minutos sin tráfico y la primera
+> petición tarda entre 30 y 60 segundos.
+
+### Dónde vive cada dato
+
+| Dato | Dónde | Por qué |
+|---|---|---|
+| Servicios, clientes, citas, inventario, auditoría | Neon PostgreSQL | 1 GB gratis; el MVP usa pocos MB. |
+| CSS/JS del admin y de Swagger | Imagen Docker + WhiteNoise | Se genera con `collectstatic` en el build; no necesita disco. |
+| Sesiones y tokens | Neon (tablas de Django) | Sin Redis ni almacenamiento extra. |
+| Fotos, fórmulas escaneadas, autorizaciones | Cloudflare R2 (pendiente) | El disco de Render es efímero; R2 da 10 GB gratis. |
+| Logs | Render | Retención del panel; no se guardan en disco. |
+
+> El plan Starter **no incluye disco persistente**: cualquier archivo escrito en el contenedor
+> se pierde en el siguiente deploy. Los archivos subidos deben ir a R2/S3, no a `MEDIA_ROOT`.
 
 ---
 
@@ -82,8 +96,8 @@ curl http://localhost:8000/api/v1/health/
      `?sslmode=require`.
 6. Guarda la cadena como `DATABASE_URL`. **No la subas al repositorio.**
 
-> Neon free incluye 0,5 GB y suspensión por inactividad. Es suficiente para el MVP y la
-> demostración.
+> Neon free incluye 1 GB por proyecto, 100 CU-horas/mes y suspensión por inactividad a los
+> 5 minutos. Es suficiente para el MVP y la demostración.
 
 ---
 
@@ -126,7 +140,7 @@ Si prefieres no usar el blueprint:
    | Runtime | Docker |
    | Dockerfile Path | `backend/Dockerfile` |
    | Docker Context | `backend` |
-   | Instance Type | Free |
+   | Instance Type | Starter |
    | Health Check Path | `/api/v1/health/` |
 
 3. En **Environment**, agrega:
@@ -191,7 +205,7 @@ Abre en el navegador:
 | `500` en `/admin/` sin CSS | No se ejecutó `collectstatic`. | Revisa el build; debe decir `static files copied`. |
 | `connection refused` / `SSL required` | `DATABASE_URL` incorrecta. | Usa la cadena directa de Neon con `?sslmode=require`. |
 | `SECRET_KEY must be set...` | `DEBUG=False` sin `SECRET_KEY`. | Define `SECRET_KEY` en Render (el blueprint la genera). |
-| El servicio tarda en responder | Plan free suspendido. | Es normal; espera 30–60 s o usa un plan pago. |
+| El servicio tarda en responder | Plan Free suspendido (si usas Free). | Es normal; espera 30–60 s. Con Starter no ocurre. |
 | `DisallowedHost` con dominio propio | Falta el dominio. | Agrega el dominio a `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`. |
 
 ---
@@ -252,15 +266,29 @@ El primer arranque ya deja:
 - Catálogo con 72 servicios, profesionales, horarios y mapeos.
 - Superusuario con rol `Operario` (si definiste `DJANGO_SUPERUSER_*`).
 
-Para comprobarlo o crear más usuarios, abre **Render → Shell** y ejecuta:
+Para comprobarlo o crear más usuarios tienes tres vías, según el plan de Render:
+
+- **Render Starter o superior:** abre **Render → Shell** y ejecuta los comandos.
+- **Render Free:** no ofrece Shell ni one-off jobs. Ejecuta los comandos **desde tu máquina**
+  apuntando a Neon (ver abajo) o crea los usuarios desde **Django Admin → Users** y asígnales
+  el grupo del rol.
+- **Sin acceso local:** usa el admin para crear el usuario y asignarle el grupo.
+
+Desde tu máquina, con la cadena directa de Neon:
 
 ```bash
-python manage.py bootstrap --with-superuser
+cd backend
+export DEBUG=False
+export SECRET_KEY="cadena-temporal-solo-para-este-comando"
+export DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require"
 python manage.py create_user_with_role recepcion \
   --password "ClaveSegura123!" --role Administrador --email recepcion@kintsugi.co
 python manage.py create_user_with_role profesional1 \
   --password "ClaveSegura123!" --role Profesional
 ```
+
+> No ejecutes `migrate` ni `bootstrap` desde local contra la base de producción salvo que sepas
+> lo que haces: el contenedor ya los aplica en cada arranque.
 
 Para cargar datos de demostración (solo en `test`, nunca en producción real):
 
@@ -352,10 +380,11 @@ El flujo del proyecto exige `develop → test → main`. Para que `test` sea rea
 
 ### Backups
 
-- Neon free: retención corta. Para producción real, activa PITR o programa un `pg_dump`
-  semanal.
-- Cuando se agreguen fotos de clientes, configura Cloudflare R2 o Supabase Storage; hoy no hay
-  archivos multimedia en producción.
+- Neon free: 6 horas de *instant restore* y 1 snapshot manual. Para producción real, programa
+  un `pg_dump` semanal y guárdalo en Cloudflare R2.
+- Hoy no hay archivos multimedia en producción. Cuando se agreguen fotos de clientes o
+  documentos, usa Cloudflare R2 (10 GB gratis, sin costo de salida) con `django-storages`;
+  no uses el disco de Render para archivos subidos.
 
 ### Endurecimiento posterior
 
@@ -372,11 +401,16 @@ El flujo del proyecto exige `develop → test → main`. Para que `test` sea rea
 | Servicio | Plan | Costo | Límite práctico |
 |---|---|---|---|
 | Vercel | Hobby | 0 USD | Suficiente para el sitio y previews. |
-| Render | Free | 0 USD | Suspensión por inactividad; 512 MB RAM. |
-| Render | Starter | ~7 USD/mes | Siempre activo, ideal para la demo. |
-| Neon | Free | 0 USD | 0,5 GB, autosuspensión. |
+| Render | Starter | 7 USD/mes | 0,5 CPU, 512 MB, siempre activo, Shell. |
+| Render | Free | 0 USD | Suspensión por inactividad; solo para pruebas. |
+| Neon | Free | 0 USD | 1 GB, 100 CU-h/mes, autosuspensión a los 5 min. |
 | Neon | Launch | ~19 USD/mes | Más almacenamiento y PITR. |
+| Cloudflare R2 | Free | 0 USD | 10 GB para fotos, sin costo de salida. |
 | Dominio | — | ~10–15 USD/año | Opcional. |
+
+> El workspace Hobby de Render incluye **5 GB de banda y 500 minutos de build al mes**; el
+> excedente cuesta 0,15 USD/GB y 5 USD por cada 1.000 minutos. Para este MVP el consumo es
+> bajo, pero si las fotos se sirven desde Render la banda se agota rápido: por eso van a R2.
 
 ---
 
