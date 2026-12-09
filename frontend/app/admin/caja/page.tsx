@@ -10,12 +10,13 @@ import {
 } from "@/lib/format";
 import {
   getAppointments,
+  getCashClosings,
   getCashSummary,
   getPayments,
   type Appointment,
 } from "@/lib/server-api";
 
-import { registerPaymentAction } from "./actions";
+import { closeCashAction, registerPaymentAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -45,22 +46,24 @@ export default async function CajaPage({ searchParams }: CajaPageProps) {
   const rawDate = typeof params.date === "string" ? params.date : undefined;
   const date = rawDate && ISO_DATE.test(rawDate) ? rawDate : today;
 
-  const [summary, payments, appointments] = await Promise.all([
+  const [summary, payments, appointments, closings] = await Promise.all([
     getCashSummary(access, date),
     getPayments(access, { date }),
     getAppointments(access, { date }),
+    getCashClosings(access, { date }),
   ]);
 
-  const otherTotal =
-    (summary.by_method.transfer ?? 0) +
-    (summary.by_method.nequi ?? 0) +
-    (summary.by_method.daviplata ?? 0);
+  const closing = closings.find((item) => item.date === date) ?? null;
 
   const cards = [
     { label: "Total cobrado", value: formatCOP(summary.total), hint: `${summary.count} pagos` },
     { label: "Efectivo", value: formatCOP(summary.by_method.cash ?? 0), hint: "Caja física" },
-    { label: "Tarjeta", value: formatCOP(summary.by_method.card ?? 0), hint: "Datafono" },
-    { label: "Otros medios", value: formatCOP(otherTotal), hint: "Transferencia, Nequi, Daviplata" },
+    {
+      label: "Gastos del día",
+      value: formatCOP(summary.expenses_total),
+      hint: `${summary.expense_count} movimientos`,
+    },
+    { label: "Neto", value: formatCOP(summary.net), hint: "Ingresos menos gastos" },
   ];
 
   const billable = appointments.filter(
@@ -115,6 +118,108 @@ export default async function CajaPage({ searchParams }: CajaPageProps) {
             <p className="mt-1 text-[11px] text-muted">{card.hint}</p>
           </article>
         ))}
+      </section>
+
+      <section className="rounded-lg border border-white/10 bg-graphite/20 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Cierre de caja</h2>
+            <p className="mt-1 text-sm text-muted">
+              Efectivo esperado:{" "}
+              <span className="text-champagne">{formatCOP(summary.expected_cash)}</span>
+              {" · "}
+              {formatCOP(summary.cash_income)} en efectivo menos{" "}
+              {formatCOP(summary.cash_expenses)} de gastos en efectivo.
+            </p>
+          </div>
+          <Link
+            href={`/admin/gastos?date=${date}`}
+            className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted hover:text-pearl"
+          >
+            Registrar gasto
+          </Link>
+        </div>
+
+        {closing ? (
+          <div className="mt-5 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                { label: "Esperado", value: formatCOP(closing.expected_cash) },
+                { label: "Contado", value: formatCOP(closing.counted_cash) },
+                {
+                  label: closing.difference === 0 ? "Cuadra" : "Diferencia",
+                  value: formatCOP(closing.difference),
+                  negative: closing.difference < 0,
+                },
+                {
+                  label: "Cerrado por",
+                  value: closing.closed_by_name ?? "Equipo",
+                  hint: formatTimeFromIso(closing.closed_at),
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-lg border border-white/10 bg-ink/40 p-4"
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+                    {item.label}
+                  </p>
+                  <p
+                    className={`mt-2 font-display text-2xl font-semibold ${
+                      item.negative ? "text-red-300" : "text-champagne"
+                    }`}
+                  >
+                    {item.value}
+                  </p>
+                  {item.hint && <p className="mt-1 text-[11px] text-muted">{item.hint}</p>}
+                </div>
+              ))}
+            </div>
+            {closing.notes && (
+              <p className="rounded-lg border border-white/10 bg-ink/30 px-4 py-3 text-sm italic text-muted">
+                {closing.notes}
+              </p>
+            )}
+          </div>
+        ) : (
+          <form
+            action={closeCashAction}
+            className="mt-5 grid gap-4 lg:grid-cols-[1fr_1.4fr_auto] lg:items-end"
+          >
+            <input type="hidden" name="date" value={date} />
+            <label className="block">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+                Efectivo contado (COP)
+              </span>
+              <input
+                name="counted_cash"
+                type="number"
+                min={0}
+                step={1}
+                required
+                defaultValue={Math.max(0, summary.expected_cash)}
+                className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+              />
+            </label>
+            <label className="block">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+                Notas del cierre
+              </span>
+              <input
+                name="notes"
+                type="text"
+                placeholder="Novedades, faltantes o sobrantes"
+                className="mt-1 w-full rounded-lg border border-white/15 bg-ink px-3 py-2 text-sm text-pearl outline-none focus:border-gold/60"
+              />
+            </label>
+            <button
+              type="submit"
+              className="rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink"
+            >
+              Cerrar caja
+            </button>
+          </form>
+        )}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
