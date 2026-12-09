@@ -5,8 +5,11 @@ from .models import (
     CashClosing,
     CommissionAdjustment,
     Expense,
+    Payable,
     Payment,
     Settlement,
+    Supplier,
+    SupplierPayment,
 )
 
 
@@ -84,3 +87,42 @@ class SettlementAdmin(SimpleHistoryAdmin):
     date_hierarchy = "week_start"
     raw_id_fields = ("professional", "created_by")
     search_fields = ("notes",)
+
+
+@admin.register(Supplier)
+class SupplierAdmin(SimpleHistoryAdmin):
+    list_display = ("name", "document", "contact_name", "phone", "email", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name", "document", "contact_name", "email")
+
+
+@admin.register(Payable)
+class PayableAdmin(SimpleHistoryAdmin):
+    list_display = (
+        "due_date",
+        "supplier",
+        "concept",
+        "amount",
+        "paid_total",
+        "status",
+    )
+    list_filter = ("status", "supplier")
+    date_hierarchy = "due_date"
+    raw_id_fields = ("supplier", "created_by")
+    search_fields = ("concept", "invoice_number", "notes")
+
+
+@admin.register(SupplierPayment)
+class SupplierPaymentAdmin(SimpleHistoryAdmin):
+    list_display = (
+        "paid_at",
+        "payable",
+        "amount",
+        "method",
+        "reference",
+        "created_by",
+    )
+    list_filter = ("method", "payable__supplier")
+    date_hierarchy = "paid_at"
+    raw_id_fields = ("payable", "created_by")
+    search_fields = ("reference", "notes")

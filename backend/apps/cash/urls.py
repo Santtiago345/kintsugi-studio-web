@@ -6,9 +6,13 @@ from .views import (
     CommissionAdjustmentViewSet,
     DailyCashSummaryView,
     ExpenseViewSet,
+    PayableSummaryView,
+    PayableViewSet,
     PaymentViewSet,
     SettlementPreviewView,
     SettlementViewSet,
+    SupplierPaymentViewSet,
+    SupplierViewSet,
 )
 
 app_name = "cash"
@@ -30,6 +34,21 @@ adjustment_detail = CommissionAdjustmentViewSet.as_view(
 settlement_list = SettlementViewSet.as_view({"get": "list", "post": "create"})
 settlement_detail = SettlementViewSet.as_view({"get": "retrieve"})
 settlement_pay = SettlementViewSet.as_view({"post": "pay"})
+
+supplier_list = SupplierViewSet.as_view({"get": "list", "post": "create"})
+supplier_detail = SupplierViewSet.as_view(
+    {"get": "retrieve", "put": "update", "patch": "partial_update"}
+)
+
+payable_list = PayableViewSet.as_view({"get": "list", "post": "create"})
+payable_detail = PayableViewSet.as_view(
+    {"get": "retrieve", "put": "update", "patch": "partial_update"}
+)
+
+supplier_payment_list = SupplierPaymentViewSet.as_view(
+    {"get": "list", "post": "create"}
+)
+supplier_payment_detail = SupplierPaymentViewSet.as_view({"get": "retrieve"})
 
 urlpatterns = [
     path("payments/daily/", DailyCashSummaryView.as_view(), name="daily"),
@@ -60,6 +79,21 @@ urlpatterns = [
         "commissions/settlements/<int:pk>/pay/",
         settlement_pay,
         name="settlement-pay",
+    ),
+    path("suppliers/", supplier_list, name="supplier-list"),
+    path("suppliers/<int:pk>/", supplier_detail, name="supplier-detail"),
+    path("payables/summary/", PayableSummaryView.as_view(), name="payable-summary"),
+    path("payables/", payable_list, name="payable-list"),
+    path("payables/<int:pk>/", payable_detail, name="payable-detail"),
+    path(
+        "supplier-payments/",
+        supplier_payment_list,
+        name="supplier-payment-list",
+    ),
+    path(
+        "supplier-payments/<int:pk>/",
+        supplier_payment_detail,
+        name="supplier-payment-detail",
     ),
     *router.urls,
 ]
