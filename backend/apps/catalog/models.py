@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 from simple_history.models import HistoricalRecords
 
@@ -105,6 +106,15 @@ class Professional(TimeStampedModel):
         on_delete=models.SET_NULL,
         related_name="professional_profile",
         help_text="Usuario que puede consultar la agenda de este profesional.",
+    )
+    commission_rate = models.PositiveSmallIntegerField(
+        default=55,
+        validators=[MaxValueValidator(100)],
+        help_text="Porcentaje de comisión del profesional sobre las ventas.",
+    )
+    transport_daily_rate = models.PositiveIntegerField(
+        default=7100,
+        help_text="Auxilio de transporte por día trabajado en COP; 0 si no aplica.",
     )
 
     history = HistoricalRecords()

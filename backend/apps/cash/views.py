@@ -12,17 +12,30 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsStaffRole
+from apps.catalog.models import Professional
 
-from .models import CashClosing, Expense, Payment
+from .models import (
+    CashClosing,
+    CommissionAdjustment,
+    Expense,
+    Payment,
+    Settlement,
+    SettlementStatus,
+)
 from .serializers import (
     CashClosingCreateSerializer,
     CashClosingSerializer,
+    CommissionAdjustmentCreateSerializer,
+    CommissionAdjustmentSerializer,
     ExpenseCreateSerializer,
     ExpenseSerializer,
     PaymentCreateSerializer,
     PaymentSerializer,
+    SettlementCreateSerializer,
+    SettlementPreviewSerializer,
+    SettlementSerializer,
 )
-from .services import day_totals
+from .services import commission_preview, commission_previews, day_totals, monday_of
 
 
 class PaymentFilter(drf_filters.FilterSet):
@@ -158,7 +171,7 @@ class ExpenseFilter(drf_filters.FilterSet):
 
     class Meta:
         model = Expense
-        fields = ["category", "payment_method"]
+        fields = ["category", "payment_method", "professional"]
 
 
 class ExpenseViewSet(
@@ -244,3 +257,175 @@ class CashClosingViewSet(
             CashClosingSerializer(closing).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class CommissionAdjustmentFilter(drf_filters.FilterSet):
+    date = drf_filters.DateFilter(field_name="date")
+    date_from = drf_filters.DateFilter(field_name="date", lookup_expr="gte")
+    date_to = drf_filters.DateFilter(field_name="date", lookup_expr="lte")
+
+    class Meta:
+        model = CommissionAdjustment
+        fields = ["professional", "kind"]
+
+
+class CommissionAdjustmentViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Anticipos, bonificaciones y deducciones de la liquidación semanal."""
+
+    queryset = CommissionAdjustment.objects.select_related(
+        "professional",
+        "created_by",
+    )
+    serializer_class = CommissionAdjustmentSerializer
+    permission_classes = [IsStaffRole]
+    filter_backends = [drf_filters.DjangoFilterBackend]
+    filterset_class = CommissionAdjustmentFilter
+    ordering = ["-date", "-created_at"]
+
+    def create(self, request, *args, **kwargs):
+        serializer = CommissionAdjustmentCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        adjustment = serializer.save(
+            created_by=request.user if request.user.is_authenticated else None
+        )
+        return Response(
+            CommissionAdjustmentSerializer(adjustment).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class SettlementFilter(drf_filters.FilterSet):
+    week_start = drf_filters.DateFilter(field_name="week_start")
+    week_from = drf_filters.DateFilter(field_name="week_start", lookup_expr="gte")
+    week_to = drf_filters.DateFilter(field_name="week_start", lookup_expr="lte")
+
+    class Meta:
+        model = Settlement
+        fields = ["professional", "status"]
+
+
+class SettlementViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Liquidaciones semanales por profesional con valores congelados."""
+
+    queryset = Settlement.objects.select_related("professional", "created_by")
+    serializer_class = SettlementSerializer
+    permission_classes = [IsStaffRole]
+    filter_backends = [drf_filters.DjangoFilterBackend]
+    filterset_class = SettlementFilter
+    ordering = ["-week_start", "professional__name"]
+
+    def create(self, request, *args, **kwargs):
+        serializer = SettlementCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        professional = data["professional"]
+        preview = commission_preview(
+            professional,
+            data["week_start"],
+            commission_rate=data.get("commission_rate"),
+        )
+        transport_days = data.get("transport_days", preview["transport_days"])
+        transport_total = transport_days * professional.transport_daily_rate
+        net_total = (
+            preview["commission_amount"]
+            + preview["bonuses_total"]
+            + transport_total
+            - preview["advances_total"]
+            - preview["deductions_total"]
+            - preview["supply_expenses_total"]
+        )
+
+        settlement = Settlement.objects.create(
+            professional=professional,
+            week_start=preview["week_start"],
+            week_end=preview["week_end"],
+            sales_total=preview["sales_total"],
+            commission_rate=preview["commission_rate"],
+            commission_amount=preview["commission_amount"],
+            advances_total=preview["advances_total"],
+            bonuses_total=preview["bonuses_total"],
+            deductions_total=preview["deductions_total"],
+            supply_expenses_total=preview["supply_expenses_total"],
+            transport_days=transport_days,
+            transport_daily_rate=professional.transport_daily_rate,
+            transport_total=transport_total,
+            net_total=net_total,
+            notes=data.get("notes", ""),
+            created_by=request.user if request.user.is_authenticated else None,
+        )
+        return Response(
+            SettlementSerializer(settlement).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    def pay(self, request, pk=None):
+        settlement = self.get_object()
+        if settlement.status == SettlementStatus.PAID:
+            return Response(
+                {"detail": "La liquidación ya está marcada como pagada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        settlement.status = SettlementStatus.PAID
+        settlement.paid_at = timezone.now()
+        settlement.save(update_fields=["status", "paid_at", "updated_at"])
+        return Response(SettlementSerializer(settlement).data)
+
+
+class SettlementPreviewView(APIView):
+    """Vista previa de liquidaciones para una semana (una o todas)."""
+
+    permission_classes = [IsStaffRole]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("week_start", str, required=True),
+            OpenApiParameter("professional", int, required=False),
+        ],
+        responses=SettlementPreviewSerializer(many=True),
+    )
+    def get(self, request):
+        week_raw = request.query_params.get("week_start")
+        if not week_raw:
+            return Response(
+                {"detail": "El parámetro 'week_start' es obligatorio (YYYY-MM-DD)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            week_start = datetime.date.fromisoformat(week_raw)
+        except ValueError:
+            return Response(
+                {"detail": "El parámetro 'week_start' no es una fecha válida."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        professionals = Professional.objects.filter(is_active=True)
+        professional_raw = request.query_params.get("professional")
+        if professional_raw:
+            try:
+                professional_id = int(professional_raw)
+            except ValueError:
+                return Response(
+                    {"detail": "El parámetro 'professional' debe ser un entero."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            professionals = professionals.filter(id=professional_id)
+            if not professionals.exists():
+                return Response(
+                    {"detail": "Profesional no encontrado."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+        previews = commission_previews(monday_of(week_start), professionals)
+        return Response(SettlementPreviewSerializer(previews, many=True).data)
