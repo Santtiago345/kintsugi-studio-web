@@ -16,6 +16,7 @@ from .models import (
     Payment,
     PaymentMethod,
     Settlement,
+    SupplierPayment,
 )
 
 
@@ -54,8 +55,26 @@ def day_totals(day):
         )["total"]
         or 0
     )
+
+    supplier_payments = SupplierPayment.objects.filter(paid_at__date=day)
+    supplier_payment_totals = supplier_payments.aggregate(
+        total=Sum("amount"),
+        count=Count("id"),
+    )
+    cash_supplier_payments = (
+        supplier_payments.filter(method=PaymentMethod.CASH).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or 0
+    )
+
     income_total = payment_totals["total"] or 0
-    expenses_total = expense_totals["total"] or 0
+    supplier_payments_total = supplier_payment_totals["total"] or 0
+    expenses_total = (expense_totals["total"] or 0) + supplier_payments_total
+    expense_count = (expense_totals["count"] or 0) + (
+        supplier_payment_totals["count"] or 0
+    )
+    cash_expenses = cash_expenses + cash_supplier_payments
     cash_income = by_method[PaymentMethod.CASH]
 
     return {
@@ -65,8 +84,11 @@ def day_totals(day):
         "by_method": by_method,
         "by_method_count": by_method_count,
         "expenses_total": expenses_total,
-        "expense_count": expense_totals["count"] or 0,
+        "expense_count": expense_count,
         "expenses_by_category": expenses_by_category,
+        "supplier_payments_total": supplier_payments_total,
+        "supplier_payment_count": supplier_payment_totals["count"] or 0,
+        "cash_supplier_payments": cash_supplier_payments,
         "cash_income": cash_income,
         "cash_expenses": cash_expenses,
         "expected_cash": cash_income - cash_expenses,

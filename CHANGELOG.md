@@ -86,6 +86,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Panel `/admin/comisiones` con vista previa por profesional, registro de anticipos/ajustes,
   liquidación de la semana y control de pagos.
 - Ajuste de demostración en `seed_test_data` para probar comisiones en el entorno de test.
+- Fase 2.3 — proveedores y cuentas por pagar: modelos `Supplier`, `Payable` y
+  `SupplierPayment` con auditoría, saldo, vencimiento y estados.
+- Endpoints `/api/v1/suppliers/`, `/api/v1/payables/`, `/api/v1/payables/summary/` y
+  `/api/v1/supplier-payments/` con permisos de staff y filtros por estado/vencimiento.
+- Los pagos a proveedores se descuentan del efectivo esperado y del neto en el resumen de
+  caja, con advertencia cuando el cierre ya quedó congelado.
+- Panel `/admin/proveedores` para crear proveedores, cuentas por pagar y registrar pagos
+  totales o parciales.
 
 ### Cambiado
 

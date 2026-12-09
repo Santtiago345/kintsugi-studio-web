@@ -1,5 +1,7 @@
 import datetime
 
+from django.db import transaction
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 from django_filters import rest_framework as drf_filters
 from drf_spectacular.utils import (
@@ -18,9 +20,13 @@ from .models import (
     CashClosing,
     CommissionAdjustment,
     Expense,
+    Payable,
+    PayableStatus,
     Payment,
     Settlement,
     SettlementStatus,
+    Supplier,
+    SupplierPayment,
 )
 from .serializers import (
     CashClosingCreateSerializer,
@@ -29,11 +35,18 @@ from .serializers import (
     CommissionAdjustmentSerializer,
     ExpenseCreateSerializer,
     ExpenseSerializer,
+    PayableCreateSerializer,
+    PayableSerializer,
+    PayableSummarySerializer,
+    PayableUpdateSerializer,
     PaymentCreateSerializer,
     PaymentSerializer,
     SettlementCreateSerializer,
     SettlementPreviewSerializer,
     SettlementSerializer,
+    SupplierPaymentCreateSerializer,
+    SupplierPaymentSerializer,
+    SupplierSerializer,
 )
 from .services import commission_preview, commission_previews, day_totals, monday_of
 
@@ -122,6 +135,9 @@ class DailyCashSummaryView(APIView):
                 "expenses_by_category": serializers.DictField(
                     child=serializers.IntegerField()
                 ),
+                "supplier_payments_total": serializers.IntegerField(),
+                "supplier_payment_count": serializers.IntegerField(),
+                "cash_supplier_payments": serializers.IntegerField(),
                 "cash_income": serializers.IntegerField(),
                 "cash_expenses": serializers.IntegerField(),
                 "expected_cash": serializers.IntegerField(),
@@ -156,6 +172,9 @@ class DailyCashSummaryView(APIView):
                 "expenses_total": totals["expenses_total"],
                 "expense_count": totals["expense_count"],
                 "expenses_by_category": totals["expenses_by_category"],
+                "supplier_payments_total": totals["supplier_payments_total"],
+                "supplier_payment_count": totals["supplier_payment_count"],
+                "cash_supplier_payments": totals["cash_supplier_payments"],
                 "cash_income": totals["cash_income"],
                 "cash_expenses": totals["cash_expenses"],
                 "expected_cash": totals["expected_cash"],
@@ -429,3 +448,213 @@ class SettlementPreviewView(APIView):
 
         previews = commission_previews(monday_of(week_start), professionals)
         return Response(SettlementPreviewSerializer(previews, many=True).data)
+
+
+class SupplierFilter(drf_filters.FilterSet):
+    class Meta:
+        model = Supplier
+        fields = ["is_active"]
+
+
+class SupplierViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Proveedores del estudio."""
+
+    queryset = Supplier.objects.all()
+    serializer_class = SupplierSerializer
+    permission_classes = [IsStaffRole]
+    filter_backends = [drf_filters.DjangoFilterBackend]
+    filterset_class = SupplierFilter
+    ordering = ["name"]
+
+
+class PayableFilter(drf_filters.FilterSet):
+    due_from = drf_filters.DateFilter(field_name="due_date", lookup_expr="gte")
+    due_to = drf_filters.DateFilter(field_name="due_date", lookup_expr="lte")
+    overdue = drf_filters.BooleanFilter(method="filter_overdue")
+
+    class Meta:
+        model = Payable
+        fields = ["supplier", "status"]
+
+    def filter_overdue(self, queryset, name, value):
+        today = timezone.localdate()
+        closed = (PayableStatus.PAID, PayableStatus.VOID)
+        if value:
+            return queryset.filter(due_date__lt=today).exclude(status__in=closed)
+        return queryset.filter(
+            Q(due_date__gte=today) | Q(status__in=closed)
+        )
+
+
+class PayableViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Cuentas por pagar con saldo y vencimiento."""
+
+    queryset = Payable.objects.select_related("supplier", "created_by")
+    serializer_class = PayableSerializer
+    permission_classes = [IsStaffRole]
+    filter_backends = [drf_filters.DjangoFilterBackend]
+    filterset_class = PayableFilter
+    ordering = ["due_date", "id"]
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return PayableCreateSerializer
+        if self.action in ("update", "partial_update"):
+            return PayableUpdateSerializer
+        return PayableSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = PayableCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payable = serializer.save(
+            created_by=request.user if request.user.is_authenticated else None
+        )
+        return Response(
+            PayableSerializer(payable).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
+        instance = self.get_object()
+        serializer = PayableUpdateSerializer(
+            instance,
+            data=request.data,
+            partial=partial,
+        )
+        serializer.is_valid(raise_exception=True)
+        payable = serializer.save()
+        payable.refresh_status()
+        return Response(PayableSerializer(payable).data)
+
+
+class SupplierPaymentFilter(drf_filters.FilterSet):
+    supplier = drf_filters.NumberFilter(field_name="payable__supplier")
+    date = drf_filters.DateFilter(field_name="paid_at", lookup_expr="date")
+    date_from = drf_filters.DateFilter(field_name="paid_at", lookup_expr="date__gte")
+    date_to = drf_filters.DateFilter(field_name="paid_at", lookup_expr="date__lte")
+
+    class Meta:
+        model = SupplierPayment
+        fields = ["payable", "method"]
+
+
+class SupplierPaymentViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Pagos aplicados a cuentas por pagar."""
+
+    queryset = SupplierPayment.objects.select_related(
+        "payable",
+        "payable__supplier",
+        "created_by",
+    )
+    serializer_class = SupplierPaymentSerializer
+    permission_classes = [IsStaffRole]
+    filter_backends = [drf_filters.DjangoFilterBackend]
+    filterset_class = SupplierPaymentFilter
+    ordering = ["-paid_at"]
+
+    def create(self, request, *args, **kwargs):
+        serializer = SupplierPaymentCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        with transaction.atomic():
+            payable = Payable.objects.select_for_update().get(
+                pk=data["payable"].pk
+            )
+            if payable.status in (PayableStatus.PAID, PayableStatus.VOID):
+                return Response(
+                    {"detail": "La cuenta por pagar ya está cerrada."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if data["amount"] > payable.balance:
+                return Response(
+                    {
+                        "detail": (
+                            "El pago supera el saldo pendiente "
+                            f"(${payable.balance:,})."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            payment = SupplierPayment.objects.create(
+                payable=payable,
+                amount=data["amount"],
+                method=data.get("method", "transfer"),
+                reference=data.get("reference", ""),
+                notes=data.get("notes", ""),
+                created_by=request.user if request.user.is_authenticated else None,
+            )
+            payable.paid_total += data["amount"]
+            payable.save(update_fields=["paid_total", "updated_at"])
+            payable.refresh_status()
+
+        return Response(
+            SupplierPaymentSerializer(payment).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class PayableSummaryView(APIView):
+    """Totales de cuentas por pagar y pagos del mes."""
+
+    permission_classes = [IsStaffRole]
+
+    @extend_schema(responses=PayableSummarySerializer)
+    def get(self, request):
+        today = timezone.localdate()
+        month_start = today.replace(day=1)
+        open_statuses = (PayableStatus.PENDING, PayableStatus.PARTIAL)
+        open_payables = Payable.objects.filter(status__in=open_statuses)
+        balance_expression = Sum(F("amount") - F("paid_total"))
+
+        pending_total = (
+            open_payables.aggregate(total=balance_expression)["total"] or 0
+        )
+        overdue_payables = open_payables.filter(due_date__lt=today)
+        overdue_total = (
+            overdue_payables.aggregate(total=balance_expression)["total"] or 0
+        )
+        due_soon = open_payables.filter(
+            due_date__gte=today,
+            due_date__lte=today + datetime.timedelta(days=7),
+        )
+        due_soon_total = due_soon.aggregate(total=balance_expression)["total"] or 0
+
+        paid_this_month = (
+            SupplierPayment.objects.filter(
+                paid_at__date__gte=month_start,
+                paid_at__date__lte=today,
+            ).aggregate(total=Sum("amount"))["total"]
+            or 0
+        )
+
+        return Response(
+            {
+                "pending_total": pending_total,
+                "pending_count": open_payables.count(),
+                "overdue_total": overdue_total,
+                "overdue_count": overdue_payables.count(),
+                "due_soon_total": due_soon_total,
+                "paid_this_month": paid_this_month,
+                "supplier_count": Supplier.objects.filter(is_active=True).count(),
+            }
+        )

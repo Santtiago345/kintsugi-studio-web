@@ -82,6 +82,13 @@ export default async function GastosPage({ searchParams }: GastosPageProps) {
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold">Gastos por categoría</h1>
           <p className="mt-1 text-sm">{formatLongDate(date)}</p>
+          <p className="mt-2 text-[11px] text-muted">
+            Los pagos a proveedores se registran en{" "}
+            <Link href="/admin/proveedores" className="text-champagne hover:underline">
+              Proveedores
+            </Link>{" "}
+            y también afectan la caja del día.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
