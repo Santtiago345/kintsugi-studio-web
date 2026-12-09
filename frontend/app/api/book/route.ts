@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   try {
     const access = await getAccessToken();
     const appointment = await forwardBooking(payload, access);
-    return NextResponse.json(appointment);
+    return NextResponse.json(appointment, { status: 201 });
   } catch (error) {
     if (error instanceof ApiError) {
       return NextResponse.json(
