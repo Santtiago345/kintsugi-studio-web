@@ -290,3 +290,153 @@ class Settlement(TimeStampedModel):
 
     def __str__(self):
         return f"{self.professional} · {self.week_start}–{self.week_end}"
+
+
+class Supplier(TimeStampedModel):
+    name = models.CharField(max_length=160, unique=True)
+    document = models.CharField(
+        max_length=40,
+        blank=True,
+        help_text="NIT o documento del proveedor.",
+    )
+    contact_name = models.CharField(max_length=120, blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    address = models.CharField(max_length=200, blank=True)
+    notes = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Proveedor"
+        verbose_name_plural = "Proveedores"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class PayableStatus(models.TextChoices):
+    PENDING = "pending", "Pendiente"
+    PARTIAL = "partial", "Abonada"
+    PAID = "paid", "Pagada"
+    VOID = "void", "Anulada"
+
+
+class Payable(TimeStampedModel):
+    """Cuenta por pagar: factura o compromiso con un proveedor."""
+
+    supplier = models.ForeignKey(
+        Supplier,
+        on_delete=models.PROTECT,
+        related_name="payables",
+    )
+    concept = models.CharField(max_length=200)
+    invoice_number = models.CharField(max_length=60, blank=True)
+    amount = models.PositiveIntegerField(help_text="Valor total en COP.")
+    paid_total = models.PositiveIntegerField(
+        default=0,
+        help_text="Suma de pagos registrados.",
+    )
+    issue_date = models.DateField(default=timezone.localdate)
+    due_date = models.DateField(db_index=True)
+    status = models.CharField(
+        max_length=10,
+        choices=PayableStatus.choices,
+        default=PayableStatus.PENDING,
+    )
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="payables_created",
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Cuenta por pagar"
+        verbose_name_plural = "Cuentas por pagar"
+        ordering = ["due_date", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name="payable_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(paid_total__lte=models.F("amount")),
+                name="payable_paid_within_amount",
+            ),
+        ]
+
+    @property
+    def balance(self):
+        return self.amount - self.paid_total
+
+    @property
+    def is_overdue(self):
+        if self.status in (PayableStatus.PAID, PayableStatus.VOID):
+            return False
+        return self.due_date < timezone.localdate()
+
+    def refresh_status(self, *, save=True):
+        if self.status == PayableStatus.VOID:
+            return
+        if self.paid_total >= self.amount:
+            self.status = PayableStatus.PAID
+        elif self.paid_total > 0:
+            self.status = PayableStatus.PARTIAL
+        else:
+            self.status = PayableStatus.PENDING
+        if save:
+            self.save(update_fields=["status", "updated_at"])
+
+    def __str__(self):
+        return f"{self.supplier} · {self.concept} · ${self.amount:,}"
+
+
+class SupplierPayment(TimeStampedModel):
+    payable = models.ForeignKey(
+        Payable,
+        on_delete=models.PROTECT,
+        related_name="payments",
+    )
+    amount = models.PositiveIntegerField(help_text="Monto pagado en COP.")
+    method = models.CharField(
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.TRANSFER,
+    )
+    reference = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Referencia o número de transferencia.",
+    )
+    notes = models.TextField(blank=True)
+    paid_at = models.DateTimeField(default=timezone.now, db_index=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="supplier_payments_created",
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Pago a proveedor"
+        verbose_name_plural = "Pagos a proveedores"
+        ordering = ["-paid_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name="supplier_payment_amount_positive",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.payable.supplier} · ${self.amount:,} · {self.paid_at:%Y-%m-%d}"

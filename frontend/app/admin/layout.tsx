@@ -19,6 +19,7 @@ const NAV = [
   { href: "/admin/caja", label: "Caja" },
   { href: "/admin/gastos", label: "Gastos" },
   { href: "/admin/comisiones", label: "Comisiones" },
+  { href: "/admin/proveedores", label: "Proveedores" },
   { href: "/admin/inventario", label: "Inventario" },
 ];
 
