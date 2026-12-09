@@ -29,7 +29,7 @@ from apps.accounts.roles import (
     ensure_roles,
 )
 from apps.booking.models import Appointment, AppointmentItem
-from apps.cash.models import CommissionAdjustment
+from apps.cash.models import CommissionAdjustment, Payable, Supplier
 from apps.cash.services import monday_of
 from apps.catalog.models import Professional, ProfessionalService, Service
 from apps.clients.models import Client
@@ -77,6 +77,7 @@ class Command(BaseCommand):
         self._seed_products()
         appointments = self._seed_appointments(clients)
         self._seed_commission_adjustment()
+        self._seed_supplier_payable()
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -267,6 +268,30 @@ class Command(BaseCommand):
             kind="advance",
             concept="Almuerzo (demo)",
             defaults={"amount": 20000, "notes": "Ajuste de demostración."},
+        )
+
+    def _seed_supplier_payable(self) -> None:
+        today = timezone.localdate()
+        supplier, _ = Supplier.objects.get_or_create(
+            name="Distribuidora Bella (demo)",
+            defaults={
+                "document": "900123456",
+                "contact_name": "Carolina",
+                "phone": "3001234567",
+                "email": "ventas@bella.example.com",
+                "notes": "Proveedor de demostración.",
+            },
+        )
+        Payable.objects.get_or_create(
+            supplier=supplier,
+            concept="Insumos de prueba",
+            invoice_number="DEMO-FV-001",
+            defaults={
+                "amount": 180000,
+                "issue_date": today,
+                "due_date": today + datetime.timedelta(days=10),
+                "notes": "Cuenta por pagar de demostración.",
+            },
         )
 
     @staticmethod

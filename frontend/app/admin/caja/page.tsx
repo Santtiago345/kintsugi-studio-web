@@ -61,7 +61,10 @@ export default async function CajaPage({ searchParams }: CajaPageProps) {
     {
       label: "Gastos del día",
       value: formatCOP(summary.expenses_total),
-      hint: `${summary.expense_count} movimientos`,
+      hint:
+        summary.supplier_payments_total > 0
+          ? `${summary.expense_count} movimientos · incluye proveedores`
+          : `${summary.expense_count} movimientos`,
     },
     { label: "Neto", value: formatCOP(summary.net), hint: "Ingresos menos gastos" },
   ];
@@ -125,11 +128,22 @@ export default async function CajaPage({ searchParams }: CajaPageProps) {
           <div>
             <h2 className="font-display text-2xl font-semibold">Cierre de caja</h2>
             <p className="mt-1 text-sm text-muted">
-              Efectivo esperado:{" "}
-              <span className="text-champagne">{formatCOP(summary.expected_cash)}</span>
-              {" · "}
-              {formatCOP(summary.cash_income)} en efectivo menos{" "}
-              {formatCOP(summary.cash_expenses)} de gastos en efectivo.
+              {closing ? (
+                <>
+                  Cierre registrado a las {formatTimeFromIso(closing.closed_at)}. Los
+                  movimientos posteriores no modifican el snapshot.
+                </>
+              ) : (
+                <>
+                  Efectivo esperado:{" "}
+                  <span className="text-champagne">
+                    {formatCOP(summary.expected_cash)}
+                  </span>
+                  {" · "}
+                  {formatCOP(summary.cash_income)} en efectivo menos{" "}
+                  {formatCOP(summary.cash_expenses)} de gastos en efectivo.
+                </>
+              )}
             </p>
           </div>
           <Link
@@ -175,6 +189,14 @@ export default async function CajaPage({ searchParams }: CajaPageProps) {
                 </div>
               ))}
             </div>
+            {summary.expected_cash !== closing.expected_cash && (
+              <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-200">
+                El efectivo esperado actual es{" "}
+                {formatCOP(summary.expected_cash)}, pero el cierre guardó{" "}
+                {formatCOP(closing.expected_cash)}. Revisa pagos, gastos o proveedores
+                registrados después del cierre.
+              </p>
+            )}
             {closing.notes && (
               <p className="rounded-lg border border-white/10 bg-ink/30 px-4 py-3 text-sm italic text-muted">
                 {closing.notes}

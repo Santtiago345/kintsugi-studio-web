@@ -96,10 +96,100 @@ export interface DailyCashSummary {
   expenses_total: number;
   expense_count: number;
   expenses_by_category: Record<string, number>;
+  supplier_payments_total: number;
+  supplier_payment_count: number;
+  cash_supplier_payments: number;
   cash_income: number;
   cash_expenses: number;
   expected_cash: number;
   net: number;
+}
+
+export interface Supplier {
+  id: number;
+  name: string;
+  document: string;
+  contact_name: string;
+  phone: string;
+  email: string;
+  address: string;
+  notes: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface SupplierPayload {
+  name: string;
+  document?: string;
+  contact_name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  notes?: string;
+  is_active?: boolean;
+}
+
+export interface Payable {
+  id: number;
+  supplier: number;
+  supplier_name: string;
+  concept: string;
+  invoice_number: string;
+  amount: number;
+  paid_total: number;
+  balance: number;
+  issue_date: string;
+  due_date: string;
+  status: string;
+  status_label: string;
+  is_overdue: boolean;
+  notes: string;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface PayablePayload {
+  supplier: number;
+  concept: string;
+  invoice_number?: string;
+  amount: number;
+  issue_date: string;
+  due_date: string;
+  notes?: string;
+}
+
+export interface SupplierPayment {
+  id: number;
+  payable: number;
+  payable_label: string;
+  supplier_name: string;
+  amount: number;
+  method: string;
+  method_label: string;
+  reference: string;
+  notes: string;
+  paid_at: string;
+  created_by: number | null;
+  created_by_name: string | null;
+}
+
+export interface SupplierPaymentPayload {
+  payable: number;
+  amount: number;
+  method: string;
+  reference?: string;
+  notes?: string;
+}
+
+export interface PayableSummary {
+  pending_total: number;
+  pending_count: number;
+  overdue_total: number;
+  overdue_count: number;
+  due_soon_total: number;
+  paid_this_month: number;
+  supplier_count: number;
 }
 
 export interface Expense {
@@ -624,6 +714,69 @@ export async function createCommissionAdjustment(
   payload: CommissionAdjustmentPayload,
 ): Promise<CommissionAdjustment> {
   return djangoFetch<CommissionAdjustment>("/commissions/adjustments/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getSuppliers(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Supplier[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Supplier[]>(`/suppliers/${query ? `?${query}` : ""}`, access);
+}
+
+export async function createSupplier(
+  access: string,
+  payload: SupplierPayload,
+): Promise<Supplier> {
+  return djangoFetch<Supplier>("/suppliers/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getPayables(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Payable[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Payable[]>(`/payables/${query ? `?${query}` : ""}`, access);
+}
+
+export async function createPayable(
+  access: string,
+  payload: PayablePayload,
+): Promise<Payable> {
+  return djangoFetch<Payable>("/payables/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getPayableSummary(
+  access: string,
+): Promise<PayableSummary> {
+  return djangoFetch<PayableSummary>("/payables/summary/", access);
+}
+
+export async function getSupplierPayments(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<SupplierPayment[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<SupplierPayment[]>(
+    `/supplier-payments/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createSupplierPayment(
+  access: string,
+  payload: SupplierPaymentPayload,
+): Promise<SupplierPayment> {
+  return djangoFetch<SupplierPayment>("/supplier-payments/", access, {
     method: "POST",
     body: JSON.stringify(payload),
   });

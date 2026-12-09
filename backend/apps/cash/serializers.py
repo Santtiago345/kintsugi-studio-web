@@ -9,9 +9,13 @@ from .models import (
     CashClosing,
     CommissionAdjustment,
     Expense,
+    Payable,
+    PayableStatus,
     Payment,
     PaymentMethod,
     Settlement,
+    Supplier,
+    SupplierPayment,
 )
 from .services import monday_of
 
@@ -290,6 +294,189 @@ class SettlementPreviewSerializer(serializers.Serializer):
     net_total = serializers.IntegerField()
     settlement_id = serializers.IntegerField(allow_null=True)
     settlement_status = serializers.CharField(allow_null=True)
+
+
+class SupplierSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Supplier
+        fields = [
+            "id",
+            "name",
+            "document",
+            "contact_name",
+            "phone",
+            "email",
+            "address",
+            "notes",
+            "is_active",
+            "created_at",
+        ]
+        read_only_fields = ["id", "created_at"]
+
+
+class PayableSerializer(serializers.ModelSerializer):
+    supplier_name = serializers.CharField(source="supplier.name", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    balance = serializers.SerializerMethodField()
+    is_overdue = serializers.BooleanField(read_only=True)
+    created_by_name = serializers.CharField(
+        source="created_by.username",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Payable
+        fields = [
+            "id",
+            "supplier",
+            "supplier_name",
+            "concept",
+            "invoice_number",
+            "amount",
+            "paid_total",
+            "balance",
+            "issue_date",
+            "due_date",
+            "status",
+            "status_label",
+            "is_overdue",
+            "notes",
+            "created_by",
+            "created_by_name",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_balance(self, obj):
+        return obj.balance
+
+
+class PayableCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payable
+        fields = [
+            "supplier",
+            "concept",
+            "invoice_number",
+            "amount",
+            "issue_date",
+            "due_date",
+            "notes",
+        ]
+
+    def validate_concept(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Describe la cuenta por pagar.")
+        return value
+
+    def validate(self, attrs):
+        issue_date = attrs.get("issue_date") or timezone.localdate()
+        if attrs["due_date"] < issue_date:
+            raise serializers.ValidationError(
+                "La fecha de vencimiento no puede ser anterior a la emisión."
+            )
+        return attrs
+
+
+class PayableUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payable
+        fields = [
+            "concept",
+            "invoice_number",
+            "amount",
+            "issue_date",
+            "due_date",
+            "notes",
+        ]
+
+    def validate_amount(self, value):
+        if self.instance and value < self.instance.paid_total:
+            raise serializers.ValidationError(
+                "El valor no puede ser menor a lo ya pagado."
+            )
+        return value
+
+    def validate(self, attrs):
+        issue_date = attrs.get(
+            "issue_date",
+            self.instance.issue_date if self.instance else timezone.localdate(),
+        )
+        due_date = attrs.get(
+            "due_date",
+            self.instance.due_date if self.instance else issue_date,
+        )
+        if due_date < issue_date:
+            raise serializers.ValidationError(
+                "La fecha de vencimiento no puede ser anterior a la emisión."
+            )
+        return attrs
+
+
+class SupplierPaymentSerializer(serializers.ModelSerializer):
+    payable_label = serializers.SerializerMethodField()
+    supplier_name = serializers.CharField(
+        source="payable.supplier.name",
+        read_only=True,
+    )
+    method_label = serializers.CharField(
+        source="get_method_display",
+        read_only=True,
+    )
+    created_by_name = serializers.CharField(
+        source="created_by.username",
+        read_only=True,
+    )
+
+    class Meta:
+        model = SupplierPayment
+        fields = [
+            "id",
+            "payable",
+            "payable_label",
+            "supplier_name",
+            "amount",
+            "method",
+            "method_label",
+            "reference",
+            "notes",
+            "paid_at",
+            "created_by",
+            "created_by_name",
+        ]
+        read_only_fields = fields
+
+    def get_payable_label(self, obj):
+        return f"{obj.payable.supplier.name} · {obj.payable.concept}"
+
+
+class SupplierPaymentCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SupplierPayment
+        fields = ["payable", "amount", "method", "reference", "notes"]
+
+    def validate(self, attrs):
+        payable = attrs["payable"]
+        if payable.status in (PayableStatus.PAID, PayableStatus.VOID):
+            raise serializers.ValidationError(
+                "La cuenta por pagar ya está cerrada."
+            )
+        if attrs["amount"] > payable.balance:
+            raise serializers.ValidationError(
+                f"El pago supera el saldo pendiente (${payable.balance:,})."
+            )
+        return attrs
+
+
+class PayableSummarySerializer(serializers.Serializer):
+    pending_total = serializers.IntegerField()
+    pending_count = serializers.IntegerField()
+    overdue_total = serializers.IntegerField()
+    overdue_count = serializers.IntegerField()
+    due_soon_total = serializers.IntegerField()
+    paid_this_month = serializers.IntegerField()
+    supplier_count = serializers.IntegerField()
 
 
 class PaymentCreateSerializer(serializers.Serializer):
