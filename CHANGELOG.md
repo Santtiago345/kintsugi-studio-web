@@ -94,6 +94,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   caja, con advertencia cuando el cierre ya quedó congelado.
 - Panel `/admin/proveedores` para crear proveedores, cuentas por pagar y registrar pagos
   totales o parciales.
+- Fase 2.4 — CRM y campañas: cumpleaños en la ficha de cliente y app `crm` con
+  segmentación (nuevos, frecuentes, inactivos, cumpleaños y alto valor).
+- Referidos con descuento de $5.000, bono de $20.000 al tercero y flujo de conversión y
+  recompensa.
+- Tarjetas de regalo virtuales con código, saldo, vencimiento y redenciones parciales.
+- Encuestas de satisfacción con enlace público por token y calificación de 1 a 5.
+- Campañas planificadas por segmento y canal (borrador; el envío se conecta en la Fase 2.5).
+- Panel `/admin/crm`, página pública `/encuesta/[token]` y datos demo en el seed de test.
 
 ### Cambiado
 

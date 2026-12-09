@@ -31,6 +31,7 @@ from apps.accounts.roles import (
 from apps.booking.models import Appointment, AppointmentItem
 from apps.cash.models import CommissionAdjustment, Payable, Supplier
 from apps.cash.services import monday_of
+from apps.crm.models import Campaign, GiftCard, Referral, SatisfactionSurvey
 from apps.catalog.models import Professional, ProfessionalService, Service
 from apps.clients.models import Client
 from apps.inventory.models import Product, StockMovementType
@@ -78,6 +79,7 @@ class Command(BaseCommand):
         appointments = self._seed_appointments(clients)
         self._seed_commission_adjustment()
         self._seed_supplier_payable()
+        self._seed_crm(clients, users)
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -291,6 +293,52 @@ class Command(BaseCommand):
                 "issue_date": today,
                 "due_date": today + datetime.timedelta(days=10),
                 "notes": "Cuenta por pagar de demostración.",
+            },
+        )
+
+    def _seed_crm(self, clients, users) -> None:
+        today = timezone.localdate()
+        camila = clients["camila.demo@example.com"]
+        birthday_day = today + datetime.timedelta(days=4)
+        camila.birthday = datetime.date(1995, birthday_day.month, birthday_day.day)
+        camila.save(update_fields=["birthday", "updated_at"])
+
+        Referral.objects.get_or_create(
+            referrer=camila,
+            referred_name="Andrea Demo",
+            defaults={
+                "referred_phone": "3015557788",
+                "notes": "Referido de demostración.",
+            },
+        )
+        GiftCard.objects.get_or_create(
+            code="DEMOKINT",
+            defaults={
+                "initial_amount": 100000,
+                "balance": 100000,
+                "recipient_name": "Camila Rodríguez",
+                "recipient_phone": "3001234567",
+                "expires_at": today + datetime.timedelta(days=90),
+                "notes": "Tarjeta de regalo de demostración.",
+                "created_by": users["admin"],
+            },
+        )
+        SatisfactionSurvey.objects.get_or_create(
+            token="demo-encuesta",
+            defaults={
+                "client": camila,
+                "created_by": users["admin"],
+            },
+        )
+        Campaign.objects.get_or_create(
+            name="Reactivación demo",
+            defaults={
+                "segment": "inactive",
+                "channel": "whatsapp",
+                "message": "Hola, hace tiempo no te vemos. Agenda tu próxima cita.",
+                "scheduled_for": today + datetime.timedelta(days=7),
+                "notes": "Campaña de demostración.",
+                "created_by": users["admin"],
             },
         )
 
