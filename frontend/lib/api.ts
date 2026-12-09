@@ -115,7 +115,7 @@ export function getAvailability(
 }
 
 export async function createAppointment(payload: AppointmentPayload): Promise<Appointment> {
-  const response = await fetch(`${API_URL}/appointments/`, {
+  const response = await fetch("/api/book", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

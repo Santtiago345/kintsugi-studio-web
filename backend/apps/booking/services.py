@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from django.db import transaction
 
 from apps.catalog.models import Professional, Schedule, ScheduleException
+from apps.clients.services import resolve_booking_client
 
 from .models import Appointment, AppointmentItem, AppointmentStatus
 
@@ -140,8 +141,13 @@ def create_appointment(
     client_email="",
     notes="",
     client=None,
+    user=None,
 ):
-    """Crea una cita validando que no se solape; serializa con lock sobre el profesional."""
+    """Crea una cita validando que no se solape; serializa con lock sobre el profesional.
+
+    Si no llega una ficha explícita (reserva pública), resuelve o crea la ficha de
+    CRM por teléfono/correo para que la cita aparezca en el historial del cliente.
+    """
     professional = Professional.objects.select_for_update().get(pk=professional.pk)
 
     if not professional.is_active:
@@ -165,6 +171,14 @@ def create_appointment(
     )
     if overlapping.exists():
         raise OverlapError("El horario ya está ocupado para este profesional.")
+
+    if client is None:
+        client = resolve_booking_client(
+            name=client_name,
+            phone=client_phone,
+            email=client_email,
+            user=user,
+        )
 
     appointment = Appointment.objects.create(
         professional=professional,

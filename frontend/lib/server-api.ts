@@ -173,6 +173,39 @@ export async function loginRequest(
   return response.json() as Promise<TokenPair>;
 }
 
+/**
+ * Reenvía una reserva pública a Django. Si hay sesión, adjunta el token para que
+ * la cita quede asociada al perfil de cliente del usuario autenticado.
+ */
+export async function forwardBooking(
+  payload: unknown,
+  access: string | null,
+): Promise<Appointment> {
+  const response = await fetch(`${API_URL}/appointments/`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(access ? { Authorization: `Bearer ${access}` } : {}),
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+
+  const body = (await response.json().catch(() => null)) as
+    | { detail?: string }
+    | null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      body?.detail ?? "No se pudo crear la reserva.",
+    );
+  }
+
+  return body as Appointment;
+}
+
 export async function logoutRequest(access: string, refresh: string): Promise<void> {
   try {
     await fetch(`${API_URL}/auth/logout/`, {
