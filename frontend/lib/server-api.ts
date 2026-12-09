@@ -68,6 +68,7 @@ export interface Client {
   phone: string;
   email: string;
   document: string;
+  birthday: string | null;
   notes: string;
   is_active: boolean;
 }
@@ -225,6 +226,156 @@ export interface Professional {
   role: string;
   color: string;
   is_active: boolean;
+}
+
+export interface SegmentClient {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  birthday: string | null;
+  next_birthday: string | null;
+  completed_90d: number;
+  last_completed: string | null;
+  total_spent_12m: number;
+  segments: string[];
+}
+
+export interface SegmentSummary {
+  as_of: string;
+  segment: string;
+  counts: Record<string, number>;
+  clients: SegmentClient[];
+  birthday_upcoming: SegmentClient[];
+  rules: Record<string, number>;
+}
+
+export interface Referral {
+  id: number;
+  referrer: number;
+  referrer_name: string;
+  referred_name: string;
+  referred_phone: string;
+  referred_email: string;
+  referred_client: number | null;
+  referred_client_name: string | null;
+  status: string;
+  status_label: string;
+  discount_amount: number;
+  bonus_amount: number;
+  total_reward: number;
+  notes: string;
+  converted_at: string | null;
+  rewarded_at: string | null;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface ReferralPayload {
+  referrer: number;
+  referred_name: string;
+  referred_phone?: string;
+  referred_email?: string;
+  referred_client?: number | null;
+  notes?: string;
+}
+
+export interface GiftCard {
+  id: number;
+  code: string;
+  initial_amount: number;
+  balance: number;
+  purchaser_name: string;
+  recipient_name: string;
+  recipient_phone: string;
+  recipient_email: string;
+  status: string;
+  status_label: string;
+  is_expired: boolean;
+  expires_at: string | null;
+  notes: string;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface GiftCardPayload {
+  initial_amount: number;
+  purchaser_name?: string;
+  recipient_name: string;
+  recipient_phone?: string;
+  recipient_email?: string;
+  expires_at?: string | null;
+  notes?: string;
+}
+
+export interface GiftCardRedemption {
+  id: number;
+  gift_card: number;
+  gift_card_code: string;
+  amount: number;
+  notes: string;
+  redeemed_at: string;
+  created_by: number | null;
+  created_by_name: string | null;
+}
+
+export interface GiftCardRedeemResult {
+  gift_card: GiftCard;
+  redemption: GiftCardRedemption;
+}
+
+export interface SatisfactionSurvey {
+  id: number;
+  client: number;
+  client_name: string;
+  appointment: number | null;
+  token: string;
+  rating: number | null;
+  comment: string;
+  submitted_at: string | null;
+  is_submitted: boolean;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface PublicSurvey {
+  token: string;
+  client_name: string;
+  appointment_date: string | null;
+  rating: number | null;
+  comment: string;
+  submitted_at: string | null;
+  is_submitted: boolean;
+}
+
+export interface Campaign {
+  id: number;
+  name: string;
+  segment: string;
+  segment_label: string;
+  channel: string;
+  channel_label: string;
+  message: string;
+  status: string;
+  status_label: string;
+  scheduled_for: string | null;
+  sent_at: string | null;
+  notes: string;
+  created_by: number | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface CampaignPayload {
+  name: string;
+  segment: string;
+  channel: string;
+  message: string;
+  scheduled_for?: string | null;
+  notes?: string;
 }
 
 export interface CommissionAdjustment {
@@ -780,4 +931,179 @@ export async function createSupplierPayment(
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export async function getClientSegments(
+  access: string,
+  segment: string,
+): Promise<SegmentSummary> {
+  return djangoFetch<SegmentSummary>(
+    `/crm/segments/?segment=${encodeURIComponent(segment)}`,
+    access,
+  );
+}
+
+export async function getReferrals(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Referral[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Referral[]>(
+    `/crm/referrals/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createReferral(
+  access: string,
+  payload: ReferralPayload,
+): Promise<Referral> {
+  return djangoFetch<Referral>("/crm/referrals/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function convertReferral(
+  access: string,
+  id: number,
+  referredClient?: number,
+): Promise<Referral> {
+  return djangoFetch<Referral>(`/crm/referrals/${id}/convert/`, access, {
+    method: "POST",
+    body: JSON.stringify(
+      referredClient ? { referred_client: referredClient } : {},
+    ),
+  });
+}
+
+export async function rewardReferral(
+  access: string,
+  id: number,
+): Promise<Referral> {
+  return djangoFetch<Referral>(`/crm/referrals/${id}/reward/`, access, {
+    method: "POST",
+  });
+}
+
+export async function getGiftCards(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<GiftCard[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<GiftCard[]>(
+    `/crm/gift-cards/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createGiftCard(
+  access: string,
+  payload: GiftCardPayload,
+): Promise<GiftCard> {
+  return djangoFetch<GiftCard>("/crm/gift-cards/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function redeemGiftCard(
+  access: string,
+  id: number,
+  payload: { amount: number; notes?: string },
+): Promise<GiftCardRedeemResult> {
+  return djangoFetch<GiftCardRedeemResult>(
+    `/crm/gift-cards/${id}/redeem/`,
+    access,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function getGiftCardRedemptions(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<GiftCardRedemption[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<GiftCardRedemption[]>(
+    `/crm/gift-card-redemptions/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function getSurveys(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<SatisfactionSurvey[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<SatisfactionSurvey[]>(
+    `/crm/surveys/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createSurvey(
+  access: string,
+  payload: { client: number; appointment?: number | null },
+): Promise<SatisfactionSurvey> {
+  return djangoFetch<SatisfactionSurvey>("/crm/surveys/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getCampaigns(
+  access: string,
+  params: Record<string, string> = {},
+): Promise<Campaign[]> {
+  const query = new URLSearchParams(params).toString();
+  return djangoFetch<Campaign[]>(
+    `/crm/campaigns/${query ? `?${query}` : ""}`,
+    access,
+  );
+}
+
+export async function createCampaign(
+  access: string,
+  payload: CampaignPayload,
+): Promise<Campaign> {
+  return djangoFetch<Campaign>("/crm/campaigns/", access, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getPublicSurvey(token: string): Promise<PublicSurvey> {
+  const response = await fetch(
+    `${API_URL}/surveys/public/${encodeURIComponent(token)}/`,
+    { cache: "no-store" },
+  );
+  if (!response.ok) {
+    throw new ApiError(response.status, "Encuesta no encontrada.");
+  }
+  return response.json() as Promise<PublicSurvey>;
+}
+
+export async function submitPublicSurvey(
+  token: string,
+  payload: { rating: number; comment?: string },
+): Promise<PublicSurvey> {
+  const response = await fetch(
+    `${API_URL}/surveys/public/${encodeURIComponent(token)}/`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    },
+  );
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as
+      | { detail?: string }
+      | null;
+    throw new ApiError(response.status, body?.detail ?? "No se pudo enviar.");
+  }
+  return response.json() as Promise<PublicSurvey>;
 }
