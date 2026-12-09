@@ -6,7 +6,8 @@ services:
   - type: web
     name: kintsugi-api
     runtime: docker
-    plan: free
+    # Starter = 0.5 CPU / 512 MB, siempre activo. Plan ID nuevo: 0.5c-512mb.
+    plan: starter
     region: ohio
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -15,6 +16,9 @@ services:
     envVars:
       - key: DEBUG
         value: "False"
+      # 512 MB alcanza para 2 workers de Gunicorn; con 3 el riesgo de OOM sube.
+      - key: WEB_CONCURRENCY
+        value: "2"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

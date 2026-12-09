@@ -9,7 +9,9 @@ import { getCategories, getServices } from "@/lib/api";
 import {
   durationLabel,
   groupServicesByCategory,
+  isBookableService,
   priceLabel,
+  serviceBadge,
   type ServiceGroup,
 } from "@/lib/catalog";
 
@@ -89,8 +91,19 @@ export default function ServiciosPage() {
                       className="flex items-center justify-between gap-4 px-4 py-3"
                     >
                       <div>
-                        <p className="text-sm">{service.name}</p>
-                        <p className="text-xs text-muted">{durationLabel(service)}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm">{service.name}</p>
+                          {serviceBadge(service) && (
+                            <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne">
+                              {serviceBadge(service)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted">
+                          {isBookableService(service)
+                            ? durationLabel(service)
+                            : "Se agrega o se cotiza en el salón"}
+                        </p>
                       </div>
                       <span className="whitespace-nowrap text-sm text-champagne">
                         {priceLabel(service)}
