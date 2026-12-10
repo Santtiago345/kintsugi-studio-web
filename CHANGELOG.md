@@ -102,6 +102,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Encuestas de satisfacción con enlace público por token y calificación de 1 a 5.
 - Campañas planificadas por segmento y canal (borrador; el envío se conecta en la Fase 2.5).
 - Panel `/admin/crm`, página pública `/encuesta/[token]` y datos demo en el seed de test.
+- Reserva pública multi-servicio: búsqueda, filtros por categoría, servicios más pedidos,
+  resumen persistente, políticas y confirmación por WhatsApp.
+- El endpoint `/api/v1/services/` expone `popularity` (reservas no canceladas) para ordenar
+  los servicios más usados sin un campo adicional en la base.
 
 ### Cambiado
 

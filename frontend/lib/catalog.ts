@@ -49,12 +49,23 @@ export function durationLabel(service: Service): string {
   if (max != null && max !== min) {
     return `${min}–${max} min`;
   }
-  if (min >= 60) {
-    const hours = Math.floor(min / 60);
-    const minutes = min % 60;
-    return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+  return formatMinutes(min);
+}
+
+/** Duración legible para totales de varios servicios. */
+export function formatMinutes(total: number): string {
+  if (!Number.isFinite(total) || total <= 0) {
+    return "0 min";
   }
-  return `${min} min`;
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) {
+    return `${minutes} min`;
+  }
+  if (minutes === 0) {
+    return `${hours} h`;
+  }
+  return `${hours} h ${minutes} min`;
 }
 
 /**
@@ -74,4 +85,84 @@ export function serviceBadge(service: Service): string | null {
     return "Adicional";
   }
   return null;
+}
+
+/** Normaliza tildes y mayúsculas para buscar sin exigir la escritura exacta. */
+export function normalizeSearch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export function filterServices(
+  services: Service[],
+  query: string,
+  categorySlug: string | null,
+): Service[] {
+  const needle = normalizeSearch(query);
+
+  return services.filter((service) => {
+    if (categorySlug && service.category_slug !== categorySlug) {
+      return false;
+    }
+    if (!needle) {
+      return true;
+    }
+    const haystack = normalizeSearch(
+      `${service.name} ${service.category} ${service.description} ${service.notes}`,
+    );
+    return haystack.includes(needle);
+  });
+}
+
+/** Los más reservados primero; el nombre desempata para que el orden sea estable. */
+export function sortServicesByPopularity(services: Service[]): Service[] {
+  return [...services].sort(
+    (a, b) =>
+      (b.popularity ?? 0) - (a.popularity ?? 0) ||
+      a.name.localeCompare(b.name, "es"),
+  );
+}
+
+export function topPopularServices(services: Service[], limit = 6): Service[] {
+  return sortServicesByPopularity(services).slice(0, limit);
+}
+
+/**
+ * Total estimado de una selección. Si hay rangos muestra mínimo–máximo; si hay
+ * precios "desde", lo aclara; si todo es fijo, muestra una sola cifra.
+ */
+export function priceSummary(services: Service[]): string {
+  if (services.length === 0) {
+    return "$0";
+  }
+
+  let minimum = 0;
+  let maximum = 0;
+  let hasRange = false;
+  let hasFrom = false;
+
+  for (const service of services) {
+    minimum += service.price;
+    maximum +=
+      service.price_type === "range" && service.price_max != null
+        ? service.price_max
+        : service.price;
+    if (service.price_type === "range") {
+      hasRange = true;
+    }
+    if (service.price_type === "from") {
+      hasFrom = true;
+    }
+  }
+
+  if (hasRange) {
+    return `${formatCOP(minimum)} – ${formatCOP(maximum)}`;
+  }
+  if (hasFrom) {
+    return `Desde ${formatCOP(minimum)}`;
+  }
+  return formatCOP(minimum);
 }
