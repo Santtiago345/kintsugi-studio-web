@@ -19,6 +19,7 @@ class ServiceCategorySerializer(serializers.ModelSerializer):
 class ServiceSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.name", read_only=True)
     category_slug = serializers.CharField(source="category.slug", read_only=True)
+    popularity = serializers.SerializerMethodField()
 
     class Meta:
         model = Service
@@ -35,7 +36,12 @@ class ServiceSerializer(serializers.ModelSerializer):
             "description",
             "notes",
             "is_active",
+            "popularity",
         ]
+
+    def get_popularity(self, obj):
+        """Reservas no canceladas; 0 cuando el servicio viene anidado en una cita."""
+        return getattr(obj, "popularity", 0)
 
 
 class ProfessionalSerializer(serializers.ModelSerializer):

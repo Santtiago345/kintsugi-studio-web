@@ -18,7 +18,6 @@ from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.roles import (
@@ -189,32 +188,43 @@ class Command(BaseCommand):
                 )
 
     def _seed_appointments(self, clients: dict[str, Client]) -> int:
-        professional = (
-            Professional.objects.filter(user__username="pro_demo").first()
-            or Professional.objects.filter(is_active=True).first()
-        )
-        if professional is None:
-            self.stdout.write(self.style.WARNING("Sin profesionales: no se crean citas."))
-            return 0
-
-        services = self._short_services(professional)
-        if not services:
-            self.stdout.write(self.style.WARNING("Sin servicios: no se crean citas."))
+        if not Professional.objects.filter(is_active=True).exists() or not Service.objects.filter(
+            is_active=True
+        ).exists():
+            self.stdout.write(self.style.WARNING("Sin profesionales o servicios: no se crean citas."))
             return 0
 
         today = timezone.localdate()
-        today_appointments = [
-            (today, datetime.time(9, 0), "confirmed", "camila.demo@example.com"),
-            (today, datetime.time(11, 0), "completed", "ana.demo@example.com"),
-            (today, datetime.time(14, 0), "pending", "lucia.demo@example.com"),
-            (today, datetime.time(16, 0), "no_show", "valentina.demo@example.com"),
+        demo_plan = [
+            ("Balayage", "Marce", today, datetime.time(9, 0), "confirmed", "camila.demo@example.com"),
+            ("Semipermanente", "Nico", today, datetime.time(11, 0), "completed", "ana.demo@example.com"),
             (
+                "Pedicura semipermanente",
+                "Laura",
+                today,
+                datetime.time(14, 0),
+                "pending",
+                "lucia.demo@example.com",
+            ),
+            (
+                "Laminado de cejas",
+                "Danna",
+                today,
+                datetime.time(16, 0),
+                "no_show",
+                "valentina.demo@example.com",
+            ),
+            (
+                "Corte estructural",
+                "Marce",
                 today + datetime.timedelta(days=1),
                 datetime.time(10, 0),
                 "confirmed",
                 "camila.demo@example.com",
             ),
             (
+                "Soft gel",
+                "Nico",
                 today - datetime.timedelta(days=1),
                 datetime.time(11, 0),
                 "completed",
@@ -223,9 +233,43 @@ class Command(BaseCommand):
         ]
 
         created_count = 0
-        for index, (day, start, status, email) in enumerate(today_appointments):
+        for service_name, professional_name, day, start, status, email in demo_plan:
             client = clients[email]
-            service = services[index % len(services)]
+            link = (
+                ProfessionalService.objects.filter(
+                    service__name__iexact=service_name,
+                    professional__name__iexact=professional_name,
+                    service__is_active=True,
+                )
+                .select_related("service", "professional")
+                .first()
+            )
+            if link is None:
+                link = (
+                    ProfessionalService.objects.filter(
+                        service__name__iexact=service_name,
+                        service__is_active=True,
+                    )
+                    .select_related("service", "professional")
+                    .first()
+                )
+            if link is None:
+                link = (
+                    ProfessionalService.objects.filter(
+                        service__name__icontains=service_name,
+                        service__is_active=True,
+                    )
+                    .select_related("service", "professional")
+                    .first()
+                )
+            if link is None:
+                self.stdout.write(
+                    self.style.WARNING(f"Sin profesional para '{service_name}': se omite la cita.")
+                )
+                continue
+
+            professional = link.professional
+            service = link.service
             duration = service.duration_max or service.duration_min or 60
             end = (
                 datetime.datetime.combine(day, start) + datetime.timedelta(minutes=duration)
@@ -340,25 +384,4 @@ class Command(BaseCommand):
                 "notes": "Campaña de demostración.",
                 "created_by": users["admin"],
             },
-        )
-
-    @staticmethod
-    def _short_services(professional: Professional) -> list[Service]:
-        links = (
-            ProfessionalService.objects.filter(
-                professional=professional,
-                service__is_active=True,
-            )
-            .select_related("service")
-            .filter(
-                Q(service__duration_max__lte=60)
-                | Q(service__duration_max__isnull=True, service__duration_min__lte=60)
-            )
-            .order_by("service__name")
-        )
-        services = [link.service for link in links]
-        if services:
-            return services
-        return list(
-            Service.objects.filter(is_active=True).order_by("name")[:3]
         )
