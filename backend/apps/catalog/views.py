@@ -1,3 +1,4 @@
+from django.db.models import Count, Q
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 from rest_framework.decorators import action
@@ -20,7 +21,17 @@ class ServiceCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Service.objects.filter(is_active=True).select_related("category")
+    queryset = (
+        Service.objects.filter(is_active=True)
+        .select_related("category")
+        .annotate(
+            popularity=Count(
+                "appointment_items",
+                filter=~Q(appointment_items__appointment__status="cancelled"),
+                distinct=True,
+            )
+        )
+    )
     serializer_class = ServiceSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]

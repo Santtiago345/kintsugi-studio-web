@@ -20,6 +20,7 @@ export interface Service {
   description: string;
   notes: string;
   is_active: boolean;
+  popularity?: number;
 }
 
 export interface Professional {
@@ -58,6 +59,7 @@ export interface Appointment {
   date: string;
   start_time: string;
   end_time: string;
+  duration_min?: number;
   status: string;
   status_label: string;
   notes: string;

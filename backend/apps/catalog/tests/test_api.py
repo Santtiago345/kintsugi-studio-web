@@ -1,6 +1,9 @@
+import datetime
+
 import pytest
 from rest_framework.test import APIClient
 
+from apps.booking.models import Appointment, AppointmentItem
 from apps.catalog.models import (
     Professional,
     ProfessionalService,
@@ -74,3 +77,49 @@ def test_service_professionals_action(catalog):
 
     assert response.status_code == 200
     assert [item["name"] for item in response.json()] == ["Nico"]
+
+
+@pytest.mark.django_db
+def test_services_expose_non_cancelled_booking_popularity(catalog):
+    balayage = Service.objects.get(name="Balayage")
+    semipermanente = Service.objects.get(name="Semipermanente")
+    nico = Professional.objects.get(name="Nico")
+    day = datetime.date(2026, 12, 1)
+
+    for index, service in enumerate((balayage, balayage, semipermanente)):
+        appointment = Appointment.objects.create(
+            professional=nico,
+            date=day,
+            start_time=datetime.time(9 + index, 0),
+            end_time=datetime.time(10 + index, 0),
+            status="completed",
+            client_name=f"Clienta {index}",
+        )
+        AppointmentItem.objects.create(
+            appointment=appointment,
+            service=service,
+            price=service.price,
+            duration_min=service.duration_min or 0,
+        )
+
+    cancelled = Appointment.objects.create(
+        professional=nico,
+        date=day,
+        start_time=datetime.time(15, 0),
+        end_time=datetime.time(16, 0),
+        status="cancelled",
+        client_name="Clienta cancelada",
+    )
+    AppointmentItem.objects.create(
+        appointment=cancelled,
+        service=balayage,
+        price=balayage.price,
+        duration_min=balayage.duration_min or 0,
+    )
+
+    response = APIClient().get("/api/v1/services/")
+
+    assert response.status_code == 200
+    popularity = {item["name"]: item["popularity"] for item in response.json()}
+    assert popularity["Balayage"] == 2
+    assert popularity["Semipermanente"] == 1
