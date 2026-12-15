@@ -20,7 +20,7 @@ guion), lista para descargar o presentar.
 
 ## Datos rápidos de la sustentación
 
-- **Integrantes:** Santiago Neuta (backend y arquitectura) · David Mateo Ballesteros (frontend y diseño de producto).
+- **Integrantes:** Santiago Neuta (frontend y diseño de producto) · David Mateo Ballesteros (backend y arquitectura).
 - **Historias de usuario:** 28 planeadas, 22 implementadas, 6 pendientes.
 - **Pruebas:** 162 automatizadas (134 backend con pytest, 28 frontend con Vitest).
 - **Repositorio:** <https://github.com/Santtiago345/kintsugi-studio-web>
@@ -28,10 +28,10 @@ guion), lista para descargar o presentar.
 
 ## Nota sobre las fotos
 
-En la diapositiva de **Equipo** (anexo) y en el complemento, los integrantes aparecen con un
-**monograma** (círculo dorado con iniciales) que marca el lugar de la fotografía. Para usar la
-foto real: reemplaza el monograma por la imagen de cada integrante (formato circular o cuadrado
-recortado) sin cambiar nombres ni responsabilidades.
+La diapositiva de **Equipo** de `presentacion-historias-usuario.pdf` ya incluye las fotografías
+reales de ambos integrantes en recorte circular. El complemento y la presentación técnica conservan
+monogramas con iniciales (círculo dorado), que pueden reemplazarse por las mismas fotos si se
+regeneran.
 
 ## Regenerar (opcional)
 

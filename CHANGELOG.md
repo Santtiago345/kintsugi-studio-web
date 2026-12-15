@@ -103,7 +103,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Campañas planificadas por segmento y canal (borrador; el envío se conecta en la Fase 2.5).
 - Panel `/admin/crm`, página pública `/encuesta/[token]` y datos demo en el seed de test.
 - Presentación extra `entregables/presentacion-historias-usuario.pdf` (16 diapositivas) enfocada
-  en historias de usuario, para la sustentación final.
+  en historias de usuario, con fotografías de los integrantes y roles actualizados, para la
+  sustentación final.
 - Reserva pública multi-servicio: búsqueda, filtros por categoría, servicios más pedidos,
   resumen persistente, políticas y confirmación por WhatsApp.
 - El endpoint `/api/v1/services/` expone `popularity` (reservas no canceladas) para ordenar
