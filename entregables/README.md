@@ -20,7 +20,7 @@ guion), lista para descargar o presentar.
 
 ## Datos rápidos de la sustentación
 
-- **Integrantes:** Santiago Neuta (frontend y diseño de producto) · David Mateo Ballesteros (backend y arquitectura).
+- **Integrantes:** Santiago Neuta y David Mateo Ballesteros — ambos se encargan de todo el desarrollo (backend y frontend).
 - **Historias de usuario:** 28 planeadas, 22 implementadas, 6 pendientes.
 - **Pruebas:** 162 automatizadas (134 backend con pytest, 28 frontend con Vitest).
 - **Repositorio:** <https://github.com/Santtiago345/kintsugi-studio-web>
