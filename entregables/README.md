@@ -12,6 +12,7 @@ guion), lista para descargar o presentar.
 |---|---|
 | [`presentacion-tecnica-es.pdf`](presentacion-tecnica-es.pdf) | **Presentación técnica** en español, **25 diapositivas** (16:9). Es el deck principal. |
 | [`presentacion-historias-usuario.pdf`](presentacion-historias-usuario.pdf) | **Presentación extra enfocada en historias de usuario**, **16 diapositivas** (16:9): equipo, resumen del backlog, HU por rol, pendientes, pruebas y enlaces. Complementa la técnica. |
+| [`GUION-HISTORIAS-USUARIO.pdf`](GUION-HISTORIAS-USUARIO.pdf) | **Guion de la presentación de historias de usuario** (6 páginas): reparto en dos partes (Santiago Neuta, diapositivas 1–8; David Mateo Ballesteros, diapositivas 9–16), tiempos, handoff y texto sugerido por diapositiva. |
 | [`COMPLEMENTO-SUSTENTACION.pdf`](COMPLEMENTO-SUSTENTACION.pdf) | **Complemento** con integrantes (fotos/nombres), historias de usuario (28 planeadas · 22 implementadas · 6 pendientes), pruebas realizadas (162) y enlaces. |
 | [`GUION-SUSTENTACION.pdf`](GUION-SUSTENTACION.pdf) | **Guion completo** por diapositiva con reparto Santiago/David, tiempos y banco de preguntas. |
 | [`HISTORIAS-USUARIO.md`](HISTORIAS-USUARIO.md) | Backlog completo de las 28 historias de usuario con estado y criterios de aceptación. |
