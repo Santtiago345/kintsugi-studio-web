@@ -63,6 +63,9 @@ export interface Appointment {
   status: string;
   status_label: string;
   notes: string;
+  reschedule_count?: number;
+  can_cancel?: boolean;
+  can_reschedule?: boolean;
   items: AppointmentItem[];
 }
 

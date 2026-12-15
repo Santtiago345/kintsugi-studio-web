@@ -5,6 +5,7 @@ from apps.catalog.serializers import ServiceSerializer
 from apps.clients.models import Client
 
 from .models import Appointment, AppointmentItem
+from .policies import can_client_cancel, can_client_reschedule
 
 
 class AppointmentItemSerializer(serializers.ModelSerializer):
@@ -21,6 +22,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
     duration_min = serializers.SerializerMethodField()
     items = AppointmentItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source="get_status_display", read_only=True)
+    reschedule_count = serializers.IntegerField(read_only=True)
+    can_cancel = serializers.SerializerMethodField()
+    can_reschedule = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
@@ -39,6 +43,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "status",
             "status_label",
             "notes",
+            "reschedule_count",
+            "can_cancel",
+            "can_reschedule",
             "items",
         ]
 
@@ -46,6 +53,12 @@ class AppointmentSerializer(serializers.ModelSerializer):
         start = obj.start_time.hour * 60 + obj.start_time.minute
         end = obj.end_time.hour * 60 + obj.end_time.minute
         return max(end - start, 0)
+
+    def get_can_cancel(self, obj):
+        return can_client_cancel(obj)
+
+    def get_can_reschedule(self, obj):
+        return can_client_reschedule(obj)
 
 
 class AppointmentCreateSerializer(serializers.Serializer):

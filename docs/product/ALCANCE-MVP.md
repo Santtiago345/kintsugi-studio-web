@@ -139,7 +139,7 @@ confiable, historial de clientes e inventario, sin depender de Excel.
 - [ ] Un visitante puede reservar sin intervención del salón.
 - [ ] El horario no se puede vender dos veces.
 - [ ] La cita queda `pending` y el salón puede confirmarla o rechazarla.
-- [ ] Reprogramar o cancelar dentro de las 12 h se rechaza con explicación de la política.
+- [x] Reprogramar o cancelar dentro de las 12 h se rechaza con explicación de la política.
 - [ ] El salón puede ver y gestionar la agenda del día desde el celular.
 - [ ] La ficha del cliente guarda historial, fotos, fórmulas y notas.
 - [ ] El sistema advierte duplicados por teléfono, correo o documento.

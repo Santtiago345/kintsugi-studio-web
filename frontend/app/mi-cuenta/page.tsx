@@ -159,6 +159,9 @@ export default async function MiCuentaPage() {
                         professionalId={appointment.professional_id}
                         duration={appointment.duration_min}
                         currentDate={appointment.date}
+                        canCancel={appointment.can_cancel}
+                        canReschedule={appointment.can_reschedule}
+                        rescheduleCount={appointment.reschedule_count}
                       />
                     </li>
                   );
