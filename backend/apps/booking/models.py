@@ -37,6 +37,13 @@ class Appointment(TimeStampedModel):
         default=AppointmentStatus.PENDING,
     )
     notes = models.TextField(blank=True)
+    reschedule_count = models.PositiveSmallIntegerField(
+        default=0,
+        help_text=(
+            "Reprogramaciones hechas por la clienta. La política permite una; "
+            "el personal no consume esta cuota."
+        ),
+    )
 
     history = HistoricalRecords()
 

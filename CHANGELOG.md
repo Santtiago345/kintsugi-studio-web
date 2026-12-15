@@ -106,6 +106,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   resumen persistente, políticas y confirmación por WhatsApp.
 - El endpoint `/api/v1/services/` expone `popularity` (reservas no canceladas) para ordenar
   los servicios más usados sin un campo adicional en la base.
+- Portal de la clienta: cancelación y reprogramación limitadas a 12 h antes y una sola
+  reprogramación; la API expone `can_cancel`, `can_reschedule` y `reschedule_count`, y el
+  personal conserva la operación sin consumir la cuota de la clienta.
 
 ### Cambiado
 

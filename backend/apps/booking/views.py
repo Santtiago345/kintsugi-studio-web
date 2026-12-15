@@ -17,6 +17,12 @@ from apps.accounts.roles import is_client, is_professional, is_staff_role
 from apps.catalog.models import Professional, Schedule
 
 from .models import Appointment, AppointmentStatus
+from .policies import (
+    MAX_CLIENT_RESCHEDULES,
+    can_client_cancel,
+    can_client_reschedule,
+    new_start_has_enough_notice,
+)
 from .serializers import (
     AppointmentCreateSerializer,
     AppointmentSerializer,
@@ -243,6 +249,16 @@ class AppointmentViewSet(
                 {"detail": "Solo puedes cancelar citas futuras."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if is_client(request.user) and not can_client_cancel(appointment):
+            return Response(
+                {
+                    "detail": (
+                        "Solo puedes cancelar con al menos 12 horas de anticipación. "
+                        "Escríbenos por WhatsApp si necesitas ayuda."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         appointment.status = AppointmentStatus.CANCELLED
         appointment.save(update_fields=["status", "updated_at"])
@@ -261,6 +277,27 @@ class AppointmentViewSet(
                 {"detail": "Esta cita ya no se puede reprogramar."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        if is_client(request.user):
+            if appointment.reschedule_count >= MAX_CLIENT_RESCHEDULES:
+                return Response(
+                    {
+                        "detail": (
+                            "Esta cita ya fue reprogramada una vez. "
+                            "Escríbenos por WhatsApp si necesitas moverla de nuevo."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if not can_client_reschedule(appointment):
+                return Response(
+                    {
+                        "detail": (
+                            "Solo puedes reprogramar con al menos 12 horas de anticipación."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         date_raw = request.data.get("date")
         start_raw = request.data.get("start_time")
@@ -284,6 +321,15 @@ class AppointmentViewSet(
         if new_start <= timezone.now():
             return Response(
                 {"detail": "La nueva fecha debe ser futura."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if is_client(request.user) and not new_start_has_enough_notice(new_start):
+            return Response(
+                {
+                    "detail": (
+                        "La nueva fecha debe tener al menos 12 horas de anticipación."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         new_end = new_start + datetime.timedelta(minutes=duration)
@@ -321,5 +367,9 @@ class AppointmentViewSet(
         appointment.date = day
         appointment.start_time = start
         appointment.end_time = end_time
-        appointment.save(update_fields=["date", "start_time", "end_time", "updated_at"])
+        update_fields = ["date", "start_time", "end_time", "updated_at"]
+        if is_client(request.user):
+            appointment.reschedule_count += 1
+            update_fields.append("reschedule_count")
+        appointment.save(update_fields=update_fields)
         return Response(AppointmentSerializer(appointment).data)

@@ -47,7 +47,7 @@ export async function cancelAppointmentAction(
     return { ok: true };
   } catch (error) {
     if (error instanceof ApiError) {
-      return { error: "No se pudo cancelar. Puede que ya no esté disponible." };
+      return { error: error.message || "No se pudo cancelar la cita." };
     }
     return { error: "No se pudo cancelar la cita." };
   }
@@ -75,13 +75,7 @@ export async function rescheduleAppointmentAction(
     return { ok: true };
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status === 409) {
-        return { error: "Ese horario acaba de ocuparse. Elige otro." };
-      }
-      if (error.status === 400) {
-        return { error: "La nueva hora no está disponible para este servicio." };
-      }
-      return { error: "No se pudo reprogramar la cita." };
+      return { error: error.message || "No se pudo reprogramar la cita." };
     }
     return { error: "No se pudo reprogramar la cita." };
   }
