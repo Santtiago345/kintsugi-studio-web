@@ -23,6 +23,9 @@ interface AppointmentActionsProps {
   professionalId: number;
   duration: number;
   currentDate: string;
+  canCancel: boolean;
+  canReschedule: boolean;
+  rescheduleCount: number;
 }
 
 function todayLocal(): string {
@@ -36,6 +39,9 @@ export default function AppointmentActions({
   professionalId,
   duration,
   currentDate,
+  canCancel,
+  canReschedule,
+  rescheduleCount,
 }: AppointmentActionsProps) {
   const today = todayLocal();
   const [open, setOpen] = useState(false);
@@ -103,8 +109,9 @@ export default function AppointmentActions({
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
+          disabled={!canReschedule}
           onClick={() => setOpen((value) => !value)}
-          className="rounded-full border border-gold/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-champagne transition-colors hover:bg-gold/10"
+          className="rounded-full border border-gold/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-champagne transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {open ? "Cerrar reprogramación" : "Reprogramar"}
         </button>
@@ -120,8 +127,8 @@ export default function AppointmentActions({
           <input type="hidden" name="id" value={appointmentId} />
           <button
             type="submit"
-            disabled={cancelPending}
-            className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-red-400/40 hover:text-red-200 disabled:opacity-50"
+            disabled={cancelPending || !canCancel}
+            className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-red-400/40 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {cancelPending ? "Cancelando…" : "Cancelar cita"}
           </button>
@@ -131,6 +138,17 @@ export default function AppointmentActions({
           <p className="text-[11px] text-red-200">{cancelState.error}</p>
         )}
       </div>
+
+      <p className="mt-3 text-[11px] leading-relaxed text-muted">
+        {rescheduleCount >= 1
+          ? "Esta cita ya fue reprogramada una vez."
+          : "Puedes reprogramar o cancelar hasta 12 h antes."}
+        {!canCancel
+          ? " Está dentro de las 12 h finales y ya no se puede modificar desde el portal."
+          : rescheduleCount === 0
+            ? " La reprogramación se permite una sola vez."
+            : ""}
+      </p>
 
       {open && (
         <form
